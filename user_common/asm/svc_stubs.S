@@ -4,7 +4,7 @@
  * @brief  Stub functions for newlib and 349libc syscalls
  *
  * @date
- * @author
+ * @author Shriya, Lachlan
  */
 
 .cpu cortex-m4
@@ -16,95 +16,123 @@
 
 .global _sbrk
 _sbrk:
-  bkpt
+  svc SVC_SBRK          @ ask the kernel to move the program break
+  bx  lr                @ return the previous break (in r0) to malloc
 
 .global _write
 _write:
-  bkpt
+  svc SVC_WRITE         @ ask the kernel to send bytes over UART
+  bx  lr                @ return the number of bytes written
 
 .global _close
 _close:
-  bkpt
+  svc SVC_CLOSE         @ no filesystem kernel returns an error
+  bx  lr
 
 .global _fstat
 _fstat:
-  bkpt
+  svc SVC_FSTAT         @ kernel reports the console as a character device
+  bx  lr
 
 .global _isatty
 _isatty:
-  bkpt
+  svc SVC_ISATTY        @ kernel reports stdin/stdout as a terminal
+  bx  lr
 
 .global _lseek
 _lseek:
-  bkpt
+  svc SVC_LSEEK         @ console cant seek so kernel returns 0
+  bx  lr
 
 .global _read
 _read:
-  bkpt
+  svc SVC_READ          @ ask the kernel to read bytes from UART
+  bx  lr                @ return the number of bytes read
 
 .global _exit
 _exit:
-  bkpt
+  svc SVC_EXIT          @ kernel prints the status and sleeps
+
+
+/* syscalls, svc traps into the kernel, and the kernel puts the return
+ * value in the stacked r0, which is r0 here after the svc.
+ */
 
 .type thread_init, %function
 .global thread_init
 thread_init:
-  bkpt
+  svc SVC_THR_INIT      @ sys_thread_init(max_threads, stack_size, idle_fn, max_mutexes)
+  bx  lr
 
 .type thread_create, %function
 .global thread_create
 thread_create:
-  bkpt
+  svc SVC_THR_CREATE    @ sys_thread_create(fn, prio, C, T, vargp)
+  bx  lr
 
 .type thread_kill, %function
 .global thread_kill
 thread_kill:
-  bkpt
+  svc SVC_THR_KILL      @ sys_thread_kill(), does not return
+  bx  lr
 
 .type scheduler_start, %function
 .global scheduler_start
 scheduler_start:
-  bkpt
+  svc SVC_SCHD_START    @ sys_scheduler_start(frequency)
+  bx  lr
 
 .type mutex_init, %function
 .global mutex_init
 mutex_init:
-  bkpt
+  svc SVC_MUT_INIT      @ sys_mutex_init(max_prio)
+  bx  lr
 
 .type mutex_lock, %function
 .global mutex_lock
 mutex_lock:
-  bkpt
+  svc SVC_MUT_LOK       @ sys_mutex_lock(mutex)
+  bx  lr
 
 .type mutex_unlock, %function
 .global mutex_unlock
 mutex_unlock:
-  bkpt
+  svc SVC_MUT_ULK       @ sys_mutex_unlock(mutex)
+  bx  lr
 
 .type wait_until_next_period, %function
 .global wait_until_next_period
 wait_until_next_period:
-  bkpt
+  svc SVC_WAIT          @ sys_wait_until_next_period()
+  bx  lr
 
+.type get_time, %function 
 .global get_time
 get_time:
-  bkpt
+  svc SVC_TIME          @ sys_get_time()
+  bx  lr
 
+.type get_priority, %function
 .global get_priority
 get_priority:
-  bkpt
+  svc SVC_PRIORITY      @ sys_get_priority()
+  bx  lr
 
+.type thread_time, %function
 .global thread_time
 thread_time:
-  bkpt
+  svc SVC_THR_TIME      @ sys_thread_time()
+  bx  lr
 
 .global servo_enable
 servo_enable:
-  bkpt
+  svc SVC_SERVO_ENABLE  @ ask the kernel to enable/disable a servo channel
+  bx  lr                @ 0 on success, -1 on failure
 
 .global servo_set
 servo_set:
-  bkpt
+  svc SVC_SERVO_SET     @ ask the kernel to set a servo angle
+  bx  lr                @ 0 on success, -1 on failure
 
 .global register_encoder_callback
 register_encoder_callback:

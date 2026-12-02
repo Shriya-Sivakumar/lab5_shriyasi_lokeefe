@@ -13,22 +13,22 @@
 .global ivt
 ivt:
 @ TODO: add the stack and the reset handler addr here.
-.word   0                   /* stack top address */
-.word   0                   /* 1 Reset */
+.word   __msp_stack_top     /* stack top address */
+.word   _reset_             /* 1 Reset */
 .word   _nmi_               /* 2 NMI */
 .word   _hard_fault_        /* 3 Hard Fault */
-.word   spin                /* 4 MM Fault */
+.word   _mm_fault_          /* 4 MM Fault */
 .word   _bus_fault_         /* 5 Bus Fault */
 .word   _usage_fault_       /* 6 Usage Fault */
 .word   spin                /* 7 RESERVED */
 .word   spin                /* 8 RESERVED */
 .word   spin                /* 9 RESERVED*/
 .word   spin                /* 10 RESERVED */
-.word   spin                /* 11 SV call */
+.word   _svc_asm_handler_   /* 11 SV call */
 .word   spin                /* 12 Debug reserved */
 .word   spin                /* 13 RESERVED */
-.word   spin                /* 14 PendSV */
-.word   spin                /* 15 SysTick */
+.word   _pend_sv_           /* 14 PendSV */
+.word   systick_c_handler   /* 15 SysTick */
 .word   spin                /* 16 IRQ0 Window Watchdog Interrupt */
 .word   spin                /* 17 IRQ1 PVD */
 .word   spin                /* 18 IRQ2 TAMPER */
@@ -57,9 +57,9 @@ ivt:
 .word   spin                /* 41 IRQ25 TIM1_UP */
 .word   spin                /* 42 IRQ26 TIM1_TRG_COM */
 .word   spin                /* 43 IRQ27 TIM1_CC   */
-.word   spin                /* 44 IRQ28 TIM2   */
+.word   timer_irq_handler   /* 44 IRQ28 TIM2 */
 .word   spin                /* 45 IRQ29 TIM3 */
-.word   spin                /* 46 IRQ30 TIM5 */
+.word   spin                /* 46 IRQ30 TIM4 <-originally said 5 maybe typo*/ 
 .word   spin                /* 47 IRQ31 I2C1_EV   */
 .word   spin                /* 48 IRQ32 I2C1_ER   */
 .word   spin                /* 49 IRQ33 I2C2_EV */
@@ -67,7 +67,7 @@ ivt:
 .word   spin                /* 51 IRQ35 SPI1   */
 .word   spin                /* 52 IRQ36 SPI2   */
 .word   spin                /* 53 IRQ37 USART1 */
-.word   spin                /* 54 IRQ38 USART2 */
+.word   uart_irq_handler    /* 54 IRQ38 USART2 */
 .word   spin                /* 55 IRQ39 USART3   */
 .word   spin                /* 56 IRQ40 EXTI15_10   */
 .word   spin                /* 57 IRQ41 RTCAlarm */
@@ -102,32 +102,88 @@ ivt:
 
 .thumb_func
 spin:
-
-
-.thumb_func
-_nmi_ : bkpt
-
-
-.thumb_func
-_hard_fault_ : bkpt
-
-
-.thumb_func
-_mm_fault_: bkpt
-
-
-.thumb_func
-_bus_fault_ : bkpt
-
-
-.thumb_func
-_usage_fault_ : bkpt
-
-// must call pend_pendsv to get the interrupt -> so in start scheduler and anywhere else
-.thumb_func
-_pend_sv_ :
   bkpt
-  
+
+.thumb_func
+_nmi_ :
+  bkpt
+
+.thumb_func
+_hard_fault_ :
+  bkpt
+
+.thumb_func
+_mm_fault_:
+  bkpt
+
+.thumb_func
+_bus_fault_ :
+  bkpt
+
+.thumb_func
+_usage_fault_ :
+  bkpt
+
+.thumb_func
+_pend_sv_:
+  mrs r0, psp // move psp to r0
+  push {r0, lr} // push psp and lr
+  push {r4-r11} // push r4-r11
+  mrs r0, msp  // move msp to r0 as argument for c handler
+  bl pendsv_c_handler //bl makes pendsv_c return here
+  msr msp, r0 // take returned msp and place in msp
+  pop {r4-r11} // pop r4-r11
+  pop {r0, lr} // pop psp and lr
+  msr psp, r0 // move r0 which holds psp to psp
+  // This performs an exception return. lr here holds
+  // the exc_return
+  bx lr //branch to address in link register
+  bkpt
+
+.thumb_func
+_spi1_handler:
+  bkpt
+
+.thumb_func
+.global _reset_
+_reset_:
+@ Write your boot loader here!
+
+@ Loop 1 for moving from flash to SRAM
+  ldr   r2, =_data_size
+  teq   r2, #0
+  beq   _bss_zero_
+
+  ldr   r0, =_erodata
+  ldr   r1, =_k_data
+
+_loop1_:
+  ldrb  r3, [r0], #1
+  strb  r3, [r1], #1
+  sub   r2, r2, #1
+  teq   r2, #0
+  bne   _loop1_
+
+@ Loop 2 for zeroing bss
+_bss_zero_:
+  ldr   r1, =_bss_size
+  teq   r1, #0
+  beq   _done_
+
+  ldr   r0, =_bss_start
+  mov   r2, #0
+_loop2_:
+  strb  r2, [r0], #1
+  sub   r1, r1, #1
+  teq   r1, #0
+  bne   _loop2_
+
+_done_:
+@ The bkpt instruction puts a breakpoint that fires an exception that
+@ can be caught if a debugger is attached.
+  bl kernel_main
+  bkpt
+
 .thumb_func
 .global _sys_tick_asm_
 _sys_tick_asm_:
@@ -136,4 +192,5 @@ _sys_tick_asm_:
 .thumb_func
 .global _svc_asm_handler_
 _svc_asm_handler_:
-  bkpt
+  mrs r0, psp
+  b   svc_c_handler
