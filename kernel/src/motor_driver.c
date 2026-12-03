@@ -29,6 +29,8 @@ void motor_init(enum motor_mapping motor, struct motor_attr *attr,
 
     encoder_init((enum encoder_mapping)motor, enc_attr);
 
+    timer_init(attr->timer.timer, 16, PWM_PERIOD);
+
     IS_COMP = (attr->timer.is_comp) ? 1 : 0;
     timer_start_pwm(PWM_PERIOD, 0, attr->timer.timer, attr->timer.channel);
 }
@@ -41,9 +43,44 @@ int sys_motor_set(enum motor_mapping motor, uint32_t duty_cycle,
     // TODO: Implement this function.
     // Hint: Take a look at the datasheet for the L298N motor driver
 
-    (void)motor;
-    (void)duty_cycle;
-    (void)direction;
+    if (motor >= 2 || motor < 0) {
+        return -1;
+    }
+    
+    struct motor_attr mo = motors[motor];
+    struct motor_timer timer = mo.timer;
+    struct pin in1 = mo.motor_in1;
+    struct pin in2 = mo.motor_in2;
+
+    switch (direction) {
+        case FREE:
+            // Set duty cycle to 0
+            timer_set_duty_cycle(timer.timer, timer.channel, 0u);
+            break;
+        case FORWARD:
+            // Set moving forward
+            gpio_set(in1.port, in1.num);
+            gpio_clr(in2.port, in2.num);
+            // Set speed
+            timer_set_duty_cycle(timer.timer, timer.channel, duty_cycle);
+            break;
+        case BACKWARD:
+            // Set moving backward
+            gpio_clr(in1.port, in1.num);
+            gpio_set(in2.port, in2.num);
+            // Set speed
+            timer_set_duty_cycle(timer.timer, timer.channel, duty_cycle);
+            break;
+        case STOP:
+            // Stop both sides
+            gpio_set(in1.port, in1.num);
+            gpio_set(in2.port, in2.num);
+            break;
+        default:
+            return -1;
+
+    }
+
 
     return 0;
 }
