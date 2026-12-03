@@ -49,6 +49,8 @@ static uint32_t irq_from_channel(uint32_t channel){
     }else if(channel <= 15){
         return 40;
     }
+
+    return __UINT32_MAX__;
 }
 
 void enable_exti(gpio_port port, uint32_t channel, uint32_t edge)
