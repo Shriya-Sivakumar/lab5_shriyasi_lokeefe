@@ -35,11 +35,11 @@ ivt:
 .word   spin                /* 19 IRQ3 RTC   */
 .word   spin                /* 20 IRQ4 FLASH   */
 .word   spin                /* 21 IRQ5 RCC */
-.word   spin                /* 22 IRQ6 EXTI0 */
-.word   spin                /* 23 IRQ7 EXTI1  */
+.word   encoder_irq_handler_right /* 22 IRQ6 EXTI0 */
+.word   encoder_irq_handler_right /* 23 IRQ7 EXTI1  */
 .word   spin                /* 24 IRQ8 EXTI2   */
 .word   spin                /* 25 IRQ9 EXTI3 */
-.word   spin                /* 26 IRQ10 EXTI4 */
+.word   encoder_irq_handler_left  /* 26 IRQ10 EXTI4 */
 .word   spin                /* 27 IRQ11 DMA1_Channel1   */
 .word   spin                /* 28 IRQ12 DMA1_Channel2   */
 .word   spin                /* 29 IRQ13 DMA1_Channel3 */
@@ -52,7 +52,7 @@ ivt:
 .word   spin                /* 36 IRQ20 CAN1_TX0   */
 .word   spin                /* 37 IRQ21 CAN1_RX1 */
 .word   spin                /* 38 IRQ22 CAN1_SCE */
-.word   spin                /* 39 IRQ23 EXTI9_5   */
+.word   encoder_irq_handler_left /* 39 IRQ23 EXTI9_5   */
 .word   spin                /* 40 IRQ24 TIM1_BRK   */
 .word   spin                /* 41 IRQ25 TIM1_UP */
 .word   spin                /* 42 IRQ26 TIM1_TRG_COM */

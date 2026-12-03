@@ -4,6 +4,7 @@
 #include <pwm.h>
 #include <stdint.h>
 #include <unistd.h>
+#include <timer.h>
 
 #define PWM_PERIOD 4000
 
@@ -43,7 +44,7 @@ int sys_motor_set(enum motor_mapping motor, uint32_t duty_cycle,
     // TODO: Implement this function.
     // Hint: Take a look at the datasheet for the L298N motor driver
 
-    if (motor >= 2 || motor < 0) {
+    if (motor >= 2) {
         return -1;
     }
     
@@ -52,6 +53,8 @@ int sys_motor_set(enum motor_mapping motor, uint32_t duty_cycle,
     struct pin in1 = mo.motor_in1;
     struct pin in2 = mo.motor_in2;
 
+    uint32_t duty_cycle_ticks = 40 * duty_cycle;
+
     switch (direction) {
         case FREE:
             // Set duty cycle to 0
@@ -59,17 +62,27 @@ int sys_motor_set(enum motor_mapping motor, uint32_t duty_cycle,
             break;
         case FORWARD:
             // Set moving forward
-            gpio_set(in1.port, in1.num);
-            gpio_clr(in2.port, in2.num);
+            if (motor == LEFT_MOTOR) {
+                gpio_clr(in1.port, in1.num);
+                gpio_set(in2.port, in2.num);
+            } else {
+                gpio_set(in1.port, in1.num);
+                gpio_clr(in2.port, in2.num);
+            }
             // Set speed
-            timer_set_duty_cycle(timer.timer, timer.channel, duty_cycle);
+            timer_set_duty_cycle(timer.timer, timer.channel, duty_cycle_ticks);
             break;
         case BACKWARD:
             // Set moving backward
-            gpio_clr(in1.port, in1.num);
-            gpio_set(in2.port, in2.num);
+            if (motor == RIGHT_MOTOR) {
+                gpio_clr(in1.port, in1.num);
+                gpio_set(in2.port, in2.num);
+            } else {
+                gpio_set(in1.port, in1.num);
+                gpio_clr(in2.port, in2.num);
+            }
             // Set speed
-            timer_set_duty_cycle(timer.timer, timer.channel, duty_cycle);
+            timer_set_duty_cycle(timer.timer, timer.channel, duty_cycle_ticks);
             break;
         case STOP:
             // Stop both sides

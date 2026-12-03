@@ -147,7 +147,16 @@ int kernel_main() {
     motor_init(LEFT_MOTOR, &left_motor, &left_encoder);
     motor_init(RIGHT_MOTOR, &right_motor, &right_encoder);
 
-    
+    sys_motor_set(LEFT_MOTOR, 50, FORWARD);
+    sys_motor_set(RIGHT_MOTOR, 50, FORWARD);
+
+    volatile int i = 0;
+    while (i<1000000) {
+      i++;
+    }
+
+    sys_motor_set(LEFT_MOTOR, 50, FREE);
+    sys_motor_set(RIGHT_MOTOR, 50, FREE);
 
 
     uart_init(BAUD_RATE_115200);
