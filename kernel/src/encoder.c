@@ -83,8 +83,8 @@ int sys_register_encoder_callback(uint32_t encoder,
 void encoder_irq_handler_left()
 {
     if(encoder_attributes[ENCODER_LEFT].encoder_isr_callback != NULL) {
-        uint32_t a = gpio_read(GPIO_PIN(ENCODER_LEFT, a), GPIO_PIN(ENCODER_LEFT, a));
-        uint32_t b = gpio_read(GPIO_PIN(ENCODER_LEFT, b), GPIO_PIN(ENCODER_LEFT, b));
+        uint32_t a = gpio_read(GPIO_PIN(ENCODER_LEFT, a));
+        uint32_t b = gpio_read(GPIO_PIN(ENCODER_LEFT, b));
         encoder_attributes[ENCODER_LEFT].encoder_isr_callback(a, b);
     }
     
@@ -95,8 +95,8 @@ void encoder_irq_handler_left()
 void encoder_irq_handler_right()
 {
     if(encoder_attributes[ENCODER_RIGHT].encoder_isr_callback != NULL) {
-        uint32_t a = gpio_read(GPIO_PIN(ENCODER_RIGHT, a), GPIO_PIN(ENCODER_RIGHT, a));
-        uint32_t b = gpio_read(GPIO_PIN(ENCODER_RIGHT, b), GPIO_PIN(ENCODER_RIGHT, b));
+        uint32_t a = gpio_read(GPIO_PIN(ENCODER_RIGHT, a));
+        uint32_t b = gpio_read(GPIO_PIN(ENCODER_RIGHT, b));
         encoder_attributes[ENCODER_RIGHT].encoder_isr_callback(a, b);
     }
 
