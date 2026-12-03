@@ -142,6 +142,8 @@ void svc_c_handler(uint32_t *frame)
   case SVC_SERVO_SET:
     frame[0] = sys_servo_set((uint8_t)arg0, (uint8_t)arg1);
     break;
+
+  /** TODO: Add cases for set_motor and reg_enc_callback */
   default:
     DEBUG_PRINT("Not implemented, svc num %d\n", svc_number);
     ASSERT(0);

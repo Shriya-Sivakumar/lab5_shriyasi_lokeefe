@@ -11,13 +11,15 @@
 #define _SYSCALL_MUTEX_H_
 
 #include <unistd.h>
+#include <syscall_thread.h>
 /**
  * @brief      The struct for a mutex.
  */
 typedef struct {
-  volatile uint32_t locked_by;  /** @brief which thread the mutex is locked by, or NOT_LOCKED if unlocked*/
+  volatile tcb_t *locked_by;  /** @brief which thread the mutex is locked by, or NOT_LOCKED if unlocked*/
   volatile uint32_t prio_ceil;  /** @brief priority ceil of the mutex*/ 
   volatile uint32_t index;      /** @brief index of the mutex in the global mutex array*/
+  volatile uint16_t threads_blocked; /** @brief threads that want this mutex at this time*/
 } kmutex_t;
 
 

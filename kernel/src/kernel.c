@@ -3,13 +3,12 @@
 
 #include <gpio.h>
 
-#include <systick.h>
-#include <lcd_driver.h>
-#include <keypad_driver.h>
+#include "systick.h"
+#include "lcd_driver.h"
 
 
-#include <timer.h>
-#include <nvic.h>
+#include "timer.h"
+#include "nvic.h"
 
 #include "arm.h"
 #include "kernel.h"
@@ -25,6 +24,7 @@
 #include "unistd.h"
 #include "string.h"
 #include "arm.h"
+#include "pwm.h"
 
 
 #define BAUD_RATE_115200 115200
@@ -33,14 +33,16 @@ int kernel_main() {
   //Do not remove this function
     init_349();
 
-    // timer_init(2, 16, 100);
-    // gpio_init(GPIO_A, 8u, MODE_GP_OUTPUT, OUTPUT_PUSH_PULL,
-    //           OUTPUT_SPEED_LOW, PUPD_NONE, ALT7);
-    // gpio_init(GPIO_B, 10u, MODE_GP_OUTPUT, OUTPUT_PUSH_PULL,
-    //           OUTPUT_SPEED_LOW, PUPD_NONE, ALT7);
+    timer_init(2, 16, 1000);
+    gpio_init(GPIO_B, 3u, MODE_ALT, OUTPUT_PUSH_PULL,
+              OUTPUT_SPEED_LOW, PUPD_NONE, ALT1);
+    
+    timer_start_pwm(1000, 250, 2, 2);
+
+
     uart_init(BAUD_RATE_115200);
     // i2c_master_init();
-    enter_user_mode();  
+    // enter_user_mode();  
 
     while(1){
     }
