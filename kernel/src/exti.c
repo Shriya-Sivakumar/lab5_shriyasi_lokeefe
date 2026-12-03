@@ -73,7 +73,7 @@ void enable_exti(gpio_port port, uint32_t channel, uint32_t edge)
     rcc_r->apb2_enr |= RCC_APB2_SYSCFG_EN;
     syscfg_r->exti[EXTICR_x] |= port<<(BITS_PER_EXTI*EXTI_x);
 
-    nvic_irq(irq_from_EXTI_x(EXTI_x), IRQ_ENABLE);
+    nvic_irq(irq_from_channel(channel), IRQ_ENABLE);
 
     
 }
