@@ -2,7 +2,9 @@
 #include <gpio.h>
 #include <printk.h>
 #include <rcc.h>
+
 #include <gpio.h>
+#include <nvic.h>
 
 /** @brief EXTI register map. */
 struct exti
@@ -31,10 +33,29 @@ struct syscfg
 
 #define RCC_APB2_SYSCFG_EN (1 << 14)
 
+static uint32_t irq_from_EXTI_x(uint32_t EXTI_x){
+    if(EXTI_x == 0){
+        return 6;
+    }else if(EXTI_x == 1){
+        return 7;
+    }else if(EXTI_x == 2){
+        return 8;
+    }else if(EXTI_x == 3){
+        return 9;
+    }else if(EXTI_x == 4){
+        return 10;
+    }else if(EXTI_x <= 9){
+        return 23;
+    }else if(EXTI_x <= 15){
+        return 40;
+    }
+}
+
 void enable_exti(gpio_port port, uint32_t channel, uint32_t edge)
 {
     struct exti *exti_r = EXTI_BASE;
     struct syscfg *syscfg_r = SYSCFG_BASE;
+    struct rcc_reg_map *rcc_r = RCC_BASE;
 
     uint32_t EXTICR_x = channel/BITS_PER_EXTI;
     uint32_t EXTI_x = channel%BITS_PER_EXTI;
@@ -49,14 +70,19 @@ void enable_exti(gpio_port port, uint32_t channel, uint32_t edge)
     if (edge == FALLING_EDGE || edge == RISING_FALLING_EDGE){
         exti_r->ftsr |= 0b1<<channel;
     }
-
+    rcc_r->apb2_enr |= RCC_APB2_SYSCFG_EN;
     syscfg_r->exti[EXTICR_x] |= port<<(BITS_PER_EXTI*EXTI_x);
+
+    nvic_irq(irq_from_EXTI_x(EXTI_x), IRQ_ENABLE);
+
+    
 }
 
 void disable_exti(uint32_t channel)
 {
     struct exti *exti_r = EXTI_BASE;
     struct syscfg *syscfg_r = SYSCFG_BASE;
+    struct rcc_reg_map *rcc_r = RCC_BASE;
 
     uint32_t EXTICR_x = channel/4;
     uint32_t EXTI_x = channel%4;
@@ -65,7 +91,10 @@ void disable_exti(uint32_t channel)
     exti_r->emr  &= ~((0b1)<<channel);
     exti_r->rtsr &= ~((0b1)<<channel);
     exti_r->ftsr &= ~((0b1)<<channel);
+    rcc_r->apb2_enr &= ~(RCC_APB2_SYSCFG_EN);
     syscfg_r->exti[EXTICR_x] &= ~(0b1111<<(BITS_PER_EXTI*EXTI_x));
+
+    nvic_irq(irq_from_EXTI_x(EXTI_x), IRQ_DISABLE);
 }
 
 void exti_clear_pending_bit(uint32_t channel)
