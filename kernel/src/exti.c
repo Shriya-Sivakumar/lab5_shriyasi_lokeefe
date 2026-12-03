@@ -2,6 +2,7 @@
 #include <gpio.h>
 #include <printk.h>
 #include <rcc.h>
+#include <gpio.h>
 
 /** @brief EXTI register map. */
 struct exti
@@ -32,14 +33,45 @@ struct syscfg
 
 void enable_exti(gpio_port port, uint32_t channel, uint32_t edge)
 {
+    struct exti *exti_r = EXTI_BASE;
+    struct syscfg *syscfg_r = SYSCFG_BASE;
+
+    uint32_t EXTICR_x = channel/BITS_PER_EXTI;
+    uint32_t EXTI_x = channel%BITS_PER_EXTI;
+    
+
+    //defining edge as 1=rising, 2 = falling, 3=rising/falling
+    exti_r->imr |= 0b1<<channel;
+    exti_r->emr |= 0b1<<channel;
+    if (edge == RISING_EDGE || edge == RISING_FALLING_EDGE){
+        exti_r->rtsr |= 0b1<<channel;
+    }
+    if (edge == FALLING_EDGE || edge == RISING_FALLING_EDGE){
+        exti_r->ftsr |= 0b1<<channel;
+    }
+
+    syscfg_r->exti[EXTICR_x] |= port<<(BITS_PER_EXTI*EXTI_x);
 }
 
 void disable_exti(uint32_t channel)
 {
+    struct exti *exti_r = EXTI_BASE;
+    struct syscfg *syscfg_r = SYSCFG_BASE;
+
+    uint32_t EXTICR_x = channel/4;
+    uint32_t EXTI_x = channel%4;
+
+    exti_r->imr  &= ~((0b1)<<channel);
+    exti_r->emr  &= ~((0b1)<<channel);
+    exti_r->rtsr &= ~((0b1)<<channel);
+    exti_r->ftsr &= ~((0b1)<<channel);
+    syscfg_r->exti[EXTICR_x] &= ~(0b1111<<(BITS_PER_EXTI*EXTI_x));
 }
 
 void exti_clear_pending_bit(uint32_t channel)
 {
+    struct exti *exti_r = EXTI_BASE;
+    exti_r->pr &= ~(0b1<<channel);
 }
 
 // Note: Add your IRQ handlers here
