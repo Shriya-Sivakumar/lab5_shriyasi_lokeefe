@@ -36,8 +36,9 @@ int kernel_main() {
     timer_init(2, 16, 1000);
     gpio_init(GPIO_B, 3u, MODE_ALT, OUTPUT_PUSH_PULL,
               OUTPUT_SPEED_LOW, PUPD_NONE, ALT1);
+    // gpio_set(GPIO_B, 3u);
     
-    timer_start_pwm(1000, 250, 2, 2);
+    timer_start_pwm(1000, 100, 2, 2);
 
 
     uart_init(BAUD_RATE_115200);
