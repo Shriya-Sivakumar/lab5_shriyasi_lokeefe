@@ -136,11 +136,13 @@ servo_set:
 
 .global register_encoder_callback
 register_encoder_callback:
-    bkpt
+  svc SVC_REG_ENC_CALLBACK
+  bx lr
 
 .global motor_set
 motor_set:
-    bkpt
+  svc SVC_SET_MOTOR
+  bx  lr
 
 /* The following stubs are not required to be implemented */
 
