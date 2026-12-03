@@ -17,6 +17,7 @@
 #include <syscall_mutex.h>
 #include <servok.h>
 #include <printk.h>
+#include <motor_driver.h>
 
 /** @brief Index of saved pc */
 #define FRAME_PC (6)
@@ -144,6 +145,15 @@ void svc_c_handler(uint32_t *frame)
     break;
 
   /** TODO: Add cases for set_motor and reg_enc_callback */
+
+  case SVC_SET_MOTOR:
+    frame[0] = sys_motor_set((enum motor_mapping)arg0, (uint32_t)arg1, (direction_t)arg3);
+    break;
+
+  case SVC_REG_ENC_CALLBACK:
+    frame[0] = sys_register_encoder_callback((uint32_t)arg0, (void *)arg1);
+    break;
+    
   default:
     DEBUG_PRINT("Not implemented, svc num %d\n", svc_number);
     ASSERT(0);
