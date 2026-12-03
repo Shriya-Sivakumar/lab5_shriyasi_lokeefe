@@ -33,20 +33,20 @@ struct syscfg
 
 #define RCC_APB2_SYSCFG_EN (1 << 14)
 
-static uint32_t irq_from_EXTI_x(uint32_t EXTI_x){
-    if(EXTI_x == 0){
+static uint32_t irq_from_channel(uint32_t channel){
+    if(channel == 0){
         return 6;
-    }else if(EXTI_x == 1){
+    }else if(channel == 1){
         return 7;
-    }else if(EXTI_x == 2){
+    }else if(channel == 2){
         return 8;
-    }else if(EXTI_x == 3){
+    }else if(channel == 3){
         return 9;
-    }else if(EXTI_x == 4){
+    }else if(channel == 4){
         return 10;
-    }else if(EXTI_x <= 9){
+    }else if(channel <= 9){
         return 23;
-    }else if(EXTI_x <= 15){
+    }else if(channel <= 15){
         return 40;
     }
 }
@@ -94,7 +94,7 @@ void disable_exti(uint32_t channel)
     rcc_r->apb2_enr &= ~(RCC_APB2_SYSCFG_EN);
     syscfg_r->exti[EXTICR_x] &= ~(0b1111<<(BITS_PER_EXTI*EXTI_x));
 
-    nvic_irq(irq_from_EXTI_x(EXTI_x), IRQ_DISABLE);
+    nvic_irq(irq_from_channel(channel), IRQ_DISABLE);
 }
 
 void exti_clear_pending_bit(uint32_t channel)

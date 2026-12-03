@@ -49,9 +49,12 @@ void encoder_init(enum encoder_mapping encoder, struct encoder_pin_attr *attr)
 }
 
 void encoder_stop(enum encoder_mapping encoder)
-{
-    (void) encoder;
+{   
+    disable_exti(PIN_NUM(encoder, a));
+    disable_exti(PIN_NUM(encoder, b));
 }
+
+
 
 /**
  * Note: DO NOT MODIFY THIS FUNCTION
@@ -79,8 +82,24 @@ int sys_register_encoder_callback(uint32_t encoder,
 // your PCB design decisions may make your life either easier or harder!
 void encoder_irq_handler_left()
 {
+    if(encoder_attributes[ENCODER_LEFT].encoder_isr_callback != NULL) {
+        uint32_t a = gpio_read(GPIO_PIN(ENCODER_LEFT, a), GPIO_PIN(ENCODER_LEFT, a));
+        uint32_t b = gpio_read(GPIO_PIN(ENCODER_LEFT, b), GPIO_PIN(ENCODER_LEFT, b));
+        encoder_attributes[ENCODER_LEFT].encoder_isr_callback(a, b);
+    }
+    
+    exti_clear_pending_bit(PIN_NUM(ENCODER_LEFT, a));
+    exti_clear_pending_bit(PIN_NUM(ENCODER_LEFT, b));
 }
 
 void encoder_irq_handler_right()
 {
+    if(encoder_attributes[ENCODER_RIGHT].encoder_isr_callback != NULL) {
+        uint32_t a = gpio_read(GPIO_PIN(ENCODER_RIGHT, a), GPIO_PIN(ENCODER_RIGHT, a));
+        uint32_t b = gpio_read(GPIO_PIN(ENCODER_RIGHT, b), GPIO_PIN(ENCODER_RIGHT, b));
+        encoder_attributes[ENCODER_RIGHT].encoder_isr_callback(a, b);
+    }
+
+    exti_clear_pending_bit(PIN_NUM(ENCODER_RIGHT, a));
+    exti_clear_pending_bit(PIN_NUM(ENCODER_RIGHT, b));
 }
