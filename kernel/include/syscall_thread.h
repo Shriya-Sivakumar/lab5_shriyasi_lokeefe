@@ -12,6 +12,63 @@
 
 #include <unistd.h>
 
+/** @brief Status of thread
+ * Running: it is currently using the CPU
+ * Runnable: available to be scheduled
+ * Waiting: not available to be scheduled
+ * Default: reserved for default thread
+ */
+typedef enum
+{
+  RUNNING,
+  RUNNABLE,
+  WAITING,
+  DEFAULT
+} status_t;
+
+/** @brief SVC Status of thread
+ * Whether the thread is in kernel mode (running
+ * SVC function) or user mode.
+ */
+typedef enum
+{
+  KERNEL,
+  USER
+} svc_status_t;
+
+
+/** @brief Thread Control Block (TCB)
+ * Stores information about each thread, including its
+ * priority, schedulability status, svc status, C and T
+ * values for UB test, MSP pointer to stored stack frame
+ * for context switching, how long since its last period
+ * (T_ticks) and how long it has spent actually running
+ * on CPU with status == RUNNING (C_ticks)
+ *
+ * Note: priority = UINT_MAX8 and C and T = UINT_MAX32
+ * are reserved for default and idle threads in this
+ * implemenation. If test case fails, check if this is the
+ * cause, we may need a different way to represent the special
+ * cases.
+ */
+typedef struct tcb
+{
+  uint8_t priority;        /** @brief Priority: lower number means higher priority */
+  uint8_t is_active;       /** @brief Whether this is an active entry of tcb array */
+  uint8_t blocked;         /** @brief Whether this thread is blocked waiting for a mutex */
+  status_t status;         /** @brief thread schedulability status */
+  svc_status_t svc_status; /** @brief kernel mode or user mode status */
+  uint32_t idx;         /** @brief index in thread array */
+  uint32_t C;              /** @brief Worst-case execution time */
+  uint32_t T;              /** @brief Period */
+  uint32_t frame;          /** @brief MSP to store stack frame for context switch */
+  uint32_t T_ticks;        /** @brief time since last period */
+  uint32_t C_ticks;        /** @brief time thread has spent running on CPU */
+  uint32_t total_ticks;    /** @brief total elasped time since first period */
+  uint8_t given_priority; /** @brief Priority given for thread at initialization */
+  uint32_t mutex_vector;   /** @brief Bit vector tracking which mutexes this thread holds */
+  struct tcb *next;        /** @brief next tcb for linked list (RUNNABLE or WAITING) */
+} tcb_t;
 
 /**
  * @brief      The PendSV interrupt handler.
@@ -37,6 +94,16 @@ void *pendsv_c_handler( void * );
  *
  * @return     0 on success or -1 on failure
  */
+
+
+ // Helper functions for Systick Handler
+ /** @brief Increment global_ticks counter */
+void incr_global_ticks(void);
+
+void update_tcb_lists(void);
+
+void run_scheduler(void);
+
 int sys_thread_init(
   uint32_t        max_threads,
   uint32_t        stack_size,

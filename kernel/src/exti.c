@@ -32,14 +32,19 @@ struct syscfg
 
 void enable_exti(gpio_port port, uint32_t channel, uint32_t edge)
 {
+    (void) port;
+    (void) channel;
+    (void) edge;
 }
 
 void disable_exti(uint32_t channel)
 {
+    (void) channel;
 }
 
 void exti_clear_pending_bit(uint32_t channel)
 {
+    (void) channel;
 }
 
 // Note: Add your IRQ handlers here
