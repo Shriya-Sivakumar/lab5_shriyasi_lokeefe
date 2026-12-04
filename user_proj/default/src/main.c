@@ -93,6 +93,9 @@ uint32_t rpm_to_duty(uint32_t rpm) {
 uint32_t measured_duty_left = 0;
 uint32_t measured_duty_right = 0;
 
+int32_t new_dc_left = 0;
+int32_t new_dc_right = 0;
+
 void pid_thread(UNUSED void *vargp) {
     // Initialize encoders and register call back functions
     left_enc.prev = STATE_0;
@@ -123,9 +126,6 @@ void pid_thread(UNUSED void *vargp) {
 
     int32_t pid_left = 0;
     int32_t pid_right = 0;
-
-    int32_t new_dc_left = 0;
-    int32_t new_dc_right = 0;
     
 
     while (1)
@@ -186,7 +186,7 @@ void pid_thread(UNUSED void *vargp) {
 
 void uart_thread(UNUSED void *vargp) {
     while (1) {
-        printf("%lu,%lu\n", measured_duty_left, measured_duty_right);
+        printf("%lu,%lu,%lu\n", left_enc.duty_cycle, new_dc_left, k_d);
         wait_until_next_period();
     }
 }
