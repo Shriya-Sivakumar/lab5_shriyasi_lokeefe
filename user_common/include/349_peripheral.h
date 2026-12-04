@@ -12,6 +12,8 @@ typedef enum encoder { LEFT_ENCODER, RIGHT_ENCODER } encoder_t;
 
 typedef enum motor { LEFT_MOTOR, RIGHT_MOTOR } motor_t;
 
+typedef enum button {BUTTON1, BUTTON2} button_t;
+
 /**
  * @brief Register a callback for encoder interrupts
  *
@@ -20,6 +22,8 @@ typedef enum motor { LEFT_MOTOR, RIGHT_MOTOR } motor_t;
  */
 void register_encoder_callback(encoder_t encoder,
                                void (*callback)(uint32_t, uint32_t));
+
+void register_button_callback(button_t button, void(*callback)(void));
 
 /* Defines for motor direction input to motor_set */
 typedef enum motor_direction {

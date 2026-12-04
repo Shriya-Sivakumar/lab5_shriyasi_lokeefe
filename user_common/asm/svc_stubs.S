@@ -144,6 +144,11 @@ motor_set:
   svc SVC_SET_MOTOR
   bx  lr
 
+.global register_button_callback
+register_button_callback:
+  svc SVC_REG_BUT_CALLBACK
+  bx lr
+
 /* The following stubs are not required to be implemented */
 
 .global _start

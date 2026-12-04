@@ -47,6 +47,10 @@ typedef struct user_encoder
 volatile user_encoder_t left_enc;
 volatile user_encoder_t right_enc;
 
+volatile k_p = 1;
+volatile k_i = 0;
+volatile k_d = 0;
+
 void encoder_callback_left(uint32_t encoder_A, uint32_t encoder_B) {
     left_enc.prev = left_enc.curr;
     encoder_state_t state = (encoder_state_t)((encoder_A << 1)|encoder_B);
@@ -65,6 +69,19 @@ void encoder_callback_right(uint32_t encoder_A, uint32_t encoder_B) {
     right_enc.curr = state;
     right_enc.ticks = right_enc.ticks + 1;
     return;
+}
+
+/** @brief change these call back functions to 
+ * increase and decrease speed for final, this is just
+ * to help with tuning pid.
+ */
+
+void button1_callback() {
+    k_p += 0.1;
+}
+
+void button2_callback() {
+    k_p -= 0.1;
 }
 
 uint32_t rpm_to_duty(uint32_t rpm) {
@@ -136,8 +153,8 @@ void pid_thread(UNUSED void *vargp) {
         left_e_prev = left_e;
         right_e_prev = right_e;
 
-        new_duty_cycle_left = K_P*left_e + K_I*left_i + K_D*left_dt;
-        new_duty_cycle_right = K_P*right_e + K_I*right_i + K_D*right_dt;
+        new_duty_cycle_left = k_p*left_e + k_i*left_i + k_d*left_dt;
+        new_duty_cycle_right = k_p*right_e + k_i*right_i + k_d*right_dt;
 
         motor_set(LEFT_MOTOR, new_duty_cycle_left, MOTOR_FORWARD);
         motor_set(RIGHT_MOTOR, new_duty_cycle_right, MOTOR_FORWARD);
@@ -155,11 +172,15 @@ void uart_thread(UNUSED void *vargp) {
     }
 }
 
+
 int main(UNUSED int argc, UNUSED char const *argv[])
 {
 
     register_encoder_callback(LEFT_ENCODER, &encoder_callback_left);
     register_encoder_callback(RIGHT_ENCODER, &encoder_callback_right);
+
+    register_button_callback(BUTTON1, &button1_callback);
+    register_button_callback(BUTTON2, &button2_callback);
 
     thread_init(2, 256, NULL, 0);
     thread_create(&pid_thread, 1, 5, PID_T, NULL); // 40 ms per period

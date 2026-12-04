@@ -153,6 +153,10 @@ void svc_c_handler(uint32_t *frame)
   case SVC_REG_ENC_CALLBACK:
     frame[0] = sys_register_encoder_callback((uint32_t)arg0, (void *)arg1);
     break;
+  
+  case SVC_REG_BUT_CALLBACK:
+    frame[0] = sys_register_button_callback((uint32_t)arg0, (void*)arg1);
+    break;
     
   default:
     DEBUG_PRINT("Not implemented, svc num %d\n", svc_number);

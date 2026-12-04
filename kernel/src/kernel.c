@@ -155,6 +155,8 @@ int kernel_main() {
     motor_init(LEFT_MOTOR, &left_motor, &left_encoder);
     motor_init(RIGHT_MOTOR, &right_motor, &right_encoder);
 
+    buttons_init();
+
     gpio_set(LEDR_PORT, LEDR_CHANNEL);
     for (int i = 0; i < 100000; i++);
     gpio_clr(LEDR_PORT, LEDR_CHANNEL);

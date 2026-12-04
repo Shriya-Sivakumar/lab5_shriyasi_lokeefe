@@ -1,0 +1,69 @@
+#include <arm.h>
+#include <encoder.h>
+#include <exti.h>
+#include <gpio.h>
+#include <nvic.h>
+#include <printk.h>
+#include <stdint.h>
+#include <unistd.h>
+#include <button.h>
+
+#define NUM_BUTTONS 2
+
+#define BUTTON1_PORT GPIO_B
+#define BUTTON1_CHANNEL 5
+#define BUTTON2_PORT GPIO_B
+#define BUTTON2_CHANNEL 10
+
+#define BUTTON2_IRQ 40
+
+static button_func_t button_functions[NUM_BUTTONS] = {
+    {.button_callback = NULL},
+    {.button_callback = NULL}
+};
+
+/** @brief call this after calling encoder_init */
+void buttons_init() {
+    gpio_init(BUTTON1_PORT, BUTTON1_CHANNEL, MODE_INPUT,
+        OUTPUT_PUSH_PULL, OUTPUT_SPEED_LOW, PUPD_PULL_UP, ALT0);
+    gpio_init(BUTTON2_PORT, BUTTON2_CHANNEL, MODE_INPUT,
+        OUTPUT_PUSH_PULL, OUTPUT_SPEED_LOW, PUPD_PULL_UP, ALT0);
+
+    enable_exti(BUTTON1_PORT, BUTTON1_CHANNEL, RISING_EDGE);
+    enable_exti(BUTTON2_PORT, BUTTON2_CHANNEL, RISING_EDGE);
+
+    //button1 has same irq as an encoder pin :(, assuming this is already enabled
+    nvic_irq(BUTTON2_IRQ, IRQ_ENABLE);
+}
+
+void button_stop(button_t button) {
+    if (button == BUTTON1) {
+        disable_exti(BUTTON1_PORT, BUTTON1_CHANNEL);
+    } else {
+        disable_exti(BUTTON2_PORT, BUTTON2_CHANNEL);
+    }
+}
+
+
+void sys_register_button_callback(button_t button, void (*callback)(void)){
+    if (button >= NUM_BUTTONS) {
+        return -1;
+    }
+    button_functions[button].button_callback = callback;
+};
+
+void button1_irq_handler() {
+    if (button_functions[BUTTON1].button_callback != NULL) {
+        button_functions[BUTTON1].button_callback();
+    }
+    exti_clear_pending_bit(BUTTON1_PORT, BUTTON1_CHANNEL);
+}
+
+void button2_irq_handler() {
+    if (button_functions[BUTTON2].button_callback != NULL) {
+        button_functions[BUTTON2].button_callback();
+    }
+    exti_clear_pending_bit(BUTTON2_PORT, BUTTON2_CHANNEL);
+}
+
+
