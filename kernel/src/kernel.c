@@ -26,7 +26,6 @@
 #include "arm.h"
 #include "pwm.h"
 #include "motor_driver.h"
-#include "encoder.h"
 
 #define NUM_MOTORS 2
 
@@ -37,13 +36,6 @@
 #define RIGHT_TIMER 2
 #define RIGHT_CHANNEL 2
 #define RIGHT_GPIO_ALT 1
-
-#define LEDR_PORT GPIO_B
-#define LEDR_CHANNEL 6
-
-#define LEDG_PORT GPIO_A
-#define LEDG_CHANNEL 5
-
 
 #define BAUD_RATE_115200 115200
 
@@ -155,18 +147,22 @@ int kernel_main() {
     motor_init(LEFT_MOTOR, &left_motor, &left_encoder);
     motor_init(RIGHT_MOTOR, &right_motor, &right_encoder);
 
-    gpio_set(LEDR_PORT, LEDR_CHANNEL);
-    for (int i = 0; i < 100000; i++);
-    gpio_clr(LEDR_PORT, LEDR_CHANNEL);
+    sys_motor_set(LEFT_MOTOR, 50, FORWARD);
+    sys_motor_set(RIGHT_MOTOR, 50, FORWARD);
 
-    gpio_set(LEDG_PORT, LEDG_CHANNEL);
-    for (int i = 0; i < 100000; i++);
-    gpio_clr(LEDG_PORT, LEDG_CHANNEL);
+    volatile int i = 0;
+    while (i<1000000) {
+      i++;
+    }
+
+    sys_motor_set(LEFT_MOTOR, 50, FREE);
+    sys_motor_set(RIGHT_MOTOR, 50, FREE);
+
 
     uart_init(BAUD_RATE_115200);
 
     // i2c_master_init();
-    enter_user_mode();  
+    // enter_user_mode();  
 
     while(1){
     }
