@@ -60,7 +60,7 @@ struct tim2_5* const timer_base[] = {(void *)0x0,   // N/A - Don't fill out
 
 
 // Encoder stuff
-// #define TICKS_PER_REV 1200
+// #define TICKS_PER_REV 1200 //updated to 1360 in encoder.h
 #define ENCODER_TIMER 4
 
 // Servo stuff

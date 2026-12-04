@@ -77,6 +77,14 @@ void pid_thread(UNUSED void *vargp) {
     }
 }
 
+void uart_thread(UNUSED void *vargp) {
+    while (1) {
+        printf("%lu,%lu\n", 50UL, left_enc.ticks);
+        wait_until_next_period();
+    }
+    wait_until_next_period();
+}
+
 int main(UNUSED int argc, UNUSED char const *argv[])
 {
 
@@ -85,6 +93,8 @@ int main(UNUSED int argc, UNUSED char const *argv[])
 
     thread_init(2, 256, NULL, 0);
     thread_create(&pid_thread, 1, 5, 20, NULL);
+
+    thread_create(&uart_thread, 1, 5, 50, NULL);
 
     scheduler_start(1000);
 

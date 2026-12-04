@@ -24,7 +24,7 @@ struct encoder_pin_attr
     struct pin encoder_pin_b;
 };
 
-#define TICKS_PER_REV 1200
+#define TICKS_PER_REV 1360 //updated from 1200
 #define MAX_POS 255
 /*
  * Initialize the encoder
