@@ -14,6 +14,7 @@
 #include <nvic.h>
 #include <servok.h>
 #include <gpio.h>
+#include <encoder.h>
 
 #define UNUSED __attribute__((unused))
 
@@ -57,14 +58,18 @@ struct tim2_5* const timer_base[] = {(void *)0x0,   // N/A - Don't fill out
 #define TIMX_SR_UIF (1 << 0)
 #define TIMX_DIER_UIE (1 << 0)
 
-// Servo stuff
-#define NUM_SERVOS 2
-#define SERVO_TIMER 2
-#define TOTAL_SERVO_TICKS 200 //1 tick per 100 us -> 200 ticks per 20 ms
-static const gpio_port servo_port[NUM_SERVOS] = {GPIO_A, GPIO_B};
-static const uint8_t servo_pin[NUM_SERVOS] = {8, 10};
 
-static int num_ticks = 0;
+// Encoder stuff
+// #define TICKS_PER_REV 1200
+#define ENCODER_TIMER 4
+
+// Servo stuff
+// #define NUM_SERVOS 2
+// #define SERVO_TIMER 2
+// #define TOTAL_SERVO_TICKS 200 //1 tick per 100 us -> 200 ticks per 20 ms
+// static const gpio_port servo_port[NUM_SERVOS] = {GPIO_A, GPIO_B};
+// static const uint8_t servo_pin[NUM_SERVOS] = {8, 10};
+
 
 void timer_init(int timer, uint32_t prescalar, uint32_t period) {
     struct tim2_5 *time = timer_base[timer];
@@ -87,20 +92,20 @@ void timer_init(int timer, uint32_t prescalar, uint32_t period) {
     // Set period
     time->arr = period-1;
 
-    // Enable interrupts
-    time->dier |= TIMX_DIER_UIE;
+    // // Enable interrupts
+    // time->dier |= TIMX_DIER_UIE;
 
 
-    // Enable interrupt in NVIC
-    if (timer == 2) {
-        nvic_irq(28, IRQ_ENABLE);
-    } else if (timer == 3) {
-        nvic_irq(29, IRQ_ENABLE);
-    } else if (timer == 4) {
-        nvic_irq(30, IRQ_ENABLE);
-    } else if (timer == 5) {
-        nvic_irq(50, IRQ_ENABLE);
-    }
+    // // Enable interrupt in NVIC
+    // if (timer == 2) {
+    //     nvic_irq(28, IRQ_ENABLE);
+    // } else if (timer == 3) {
+    //     nvic_irq(29, IRQ_ENABLE);
+    // } else if (timer == 4) {
+    //     nvic_irq(30, IRQ_ENABLE);
+    // } else if (timer == 5) {
+    //     nvic_irq(50, IRQ_ENABLE);
+    // }
 
     //Enable counter
     time->cr1 |= TIMX_CR1_CEN;
@@ -130,16 +135,5 @@ void timer_clear_interrupt_bit(int timer) {
 
 void timer_irq_handler() {
     // Clear interrupt bit
-    timer_clear_interrupt_bit(SERVO_TIMER);
-    num_ticks = (num_ticks + 1) % TOTAL_SERVO_TICKS;
-
-    for (int i = 0; i < NUM_SERVOS; i++) {
-        if (servo_enabled(i)) {
-            if (num_ticks <= servo_ticks(i)) {
-                gpio_set(servo_port[i], servo_pin[i]);
-            } else {
-                gpio_clr(servo_port[i], servo_pin[i]);
-            }
-        }
-    }
+    timer_clear_interrupt_bit(ENCODER_TIMER);
 }

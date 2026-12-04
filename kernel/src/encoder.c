@@ -14,6 +14,14 @@
     encoder_attributes[(side)].pins.encoder_pin_##encoder.port, \
         encoder_attributes[(side)].pins.encoder_pin_##encoder.num
 
+
+#define LEDR_PORT GPIO_B
+#define LEDR_CHANNEL 6
+
+#define LEDG_PORT GPIO_A
+#define LEDG_CHANNEL 5
+
+
 struct encoder_attr
 {
     void (*encoder_isr_callback)(uint32_t a, uint32_t b);
@@ -33,9 +41,9 @@ void encoder_init(enum encoder_mapping encoder, struct encoder_pin_attr *attr)
 
     // Initialize GPIOs to be MODE_INPUT, PUSH_PULL, HIGH_SPEED, NO PULL, ALT0
     gpio_init(attr->encoder_pin_a.port, attr->encoder_pin_a.num, MODE_INPUT,
-              OUTPUT_PUSH_PULL, OUTPUT_SPEED_HIGH, PUPD_NONE, ALT0);
+              OUTPUT_PUSH_PULL, OUTPUT_SPEED_HIGH, PUPD_PULL_UP, ALT0);
     gpio_init(attr->encoder_pin_b.port, attr->encoder_pin_b.num, MODE_INPUT,
-              OUTPUT_PUSH_PULL, OUTPUT_SPEED_HIGH, PUPD_NONE, ALT0);
+              OUTPUT_PUSH_PULL, OUTPUT_SPEED_HIGH, PUPD_PULL_UP, ALT0);
 
     // Configure external interrupts to be both rising and falling edge
     enable_exti(attr->encoder_pin_a.port, attr->encoder_pin_a.num,
@@ -46,6 +54,12 @@ void encoder_init(enum encoder_mapping encoder, struct encoder_pin_attr *attr)
     // Enable appropriate interrupt numbers
     nvic_irq(attr->encoder_pin_a.irq_num, IRQ_ENABLE);
     nvic_irq(attr->encoder_pin_b.irq_num, IRQ_ENABLE);
+
+    gpio_init(LEDR_PORT, LEDR_CHANNEL, MODE_GP_OUTPUT, 
+      OUTPUT_PUSH_PULL, OUTPUT_SPEED_LOW, PUPD_NONE, ALT7);
+    
+    gpio_init(LEDG_PORT, LEDG_CHANNEL, MODE_GP_OUTPUT, 
+      OUTPUT_PUSH_PULL, OUTPUT_SPEED_LOW, PUPD_NONE, ALT7);
 }
 
 void encoder_stop(enum encoder_mapping encoder)
@@ -81,15 +95,11 @@ int sys_register_encoder_callback(uint32_t encoder,
 // NOTE: Make any modifications to the irq handlers if needed. This is where
 // your PCB design decisions may make your life either easier or harder!
 void encoder_irq_handler_left()
-<<<<<<< HEAD
 {   
-    gpio_set(LEDG_PORT, LEDG_CHANNEL);
-    for (int i = 0; i < 100000; i++);
-    gpio_clr(LEDG_PORT, LEDG_CHANNEL);
+    // gpio_set(LEDG_PORT, LEDG_CHANNEL);
+    // for (int i = 0; i < 100000; i++);
+    // gpio_clr(LEDG_PORT, LEDG_CHANNEL);
 
-=======
-{
->>>>>>> parent of c9312db (wrote some encoder state stuff in main)
     if(encoder_attributes[ENCODER_LEFT].encoder_isr_callback != NULL) {
         uint32_t a = gpio_read(GPIO_PIN(ENCODER_LEFT, a));
         uint32_t b = gpio_read(GPIO_PIN(ENCODER_LEFT, b));
@@ -102,12 +112,10 @@ void encoder_irq_handler_left()
 
 void encoder_irq_handler_right()
 {
-    gpio_set(LEDR_PORT, LEDR_CHANNEL);
-    for (int i = 0; i < 100000; i++);
-    gpio_clr(LEDR_PORT, LEDR_CHANNEL);
+    // gpio_set(LEDR_PORT, LEDR_CHANNEL);
+    // for (int i = 0; i < 100000; i++);
+    // gpio_clr(LEDR_PORT, LEDR_CHANNEL);
 
-=======
->>>>>>> parent of c9312db (wrote some encoder state stuff in main)
     if(encoder_attributes[ENCODER_RIGHT].encoder_isr_callback != NULL) {
         uint32_t a = gpio_read(GPIO_PIN(ENCODER_RIGHT, a));
         uint32_t b = gpio_read(GPIO_PIN(ENCODER_RIGHT, b));
