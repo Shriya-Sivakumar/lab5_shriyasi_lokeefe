@@ -61,9 +61,9 @@ void sys_register_button_callback(button_t button, void (*callback)(void)){
 
 void button1_irq_handler() {
     // debug button1
-    gpio_set(LEDR_PORT, LEDR_CHANNEL);
-    for (int i = 0; i < 100000; i++);
-    gpio_clr(LEDR_PORT, LEDR_CHANNEL);
+    // gpio_set(LEDR_PORT, LEDR_CHANNEL);
+    // for (int i = 0; i < 100000; i++);
+    // gpio_clr(LEDR_PORT, LEDR_CHANNEL);
     if (button_functions[BUTTON1].button_callback != NULL) {
         button_functions[BUTTON1].button_callback();
     }
@@ -72,9 +72,9 @@ void button1_irq_handler() {
 
 void button2_irq_handler() {
     // debug button2
-    gpio_set(LEDG_PORT, LEDG_CHANNEL);
-    for (int i = 0; i < 100000; i++);
-    gpio_clr(LEDG_PORT, LEDG_CHANNEL);
+    // gpio_set(LEDG_PORT, LEDG_CHANNEL);
+    // for (int i = 0; i < 100000; i++);
+    // gpio_clr(LEDG_PORT, LEDG_CHANNEL);
     if (button_functions[BUTTON2].button_callback != NULL) {
         button_functions[BUTTON2].button_callback();
     }

@@ -52,7 +52,7 @@ ivt:
 .word   spin                /* 36 IRQ20 CAN1_TX0   */
 .word   spin                /* 37 IRQ21 CAN1_RX1 */
 .word   spin                /* 38 IRQ22 CAN1_SCE */
-.word   encoder_irq_handler_left /* 39 IRQ23 EXTI9_5   */
+.word   exti59_irq_handler  /* 39 IRQ23 EXTI9_5   */
 .word   spin                /* 40 IRQ24 TIM1_BRK   */
 .word   spin                /* 41 IRQ25 TIM1_UP */
 .word   spin                /* 42 IRQ26 TIM1_TRG_COM */

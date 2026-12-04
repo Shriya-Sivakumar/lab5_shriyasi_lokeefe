@@ -5,6 +5,8 @@
 
 #include <gpio.h>
 #include <nvic.h>
+#include <encoder.h>
+#include <button.h>
 
 /** @brief EXTI register map. */
 struct exti
@@ -32,6 +34,8 @@ struct syscfg
 #define BITS_PER_EXTI 4
 
 #define RCC_APB2_SYSCFG_EN (1 << 14)
+
+#define BUTTON1_CHANNEL 5
 
 static uint32_t irq_from_channel(uint32_t channel){
     if(channel == 0){
@@ -106,3 +110,11 @@ void exti_clear_pending_bit(uint32_t channel)
 }
 
 // Note: Add your IRQ handlers here
+void exti59_irq_handler() {
+    struct exti *exti_r = EXTI_BASE;
+    if (exti_r->pr & 0b1<<BUTTON1_CHANNEL) {
+        button1_irq_handler();
+    } else {
+        encoder_irq_handler_left();
+    }
+}

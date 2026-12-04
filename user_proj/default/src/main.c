@@ -79,11 +79,11 @@ void encoder_callback_right(uint32_t encoder_A, uint32_t encoder_B) {
  */
 
 void button1_callback() {
-    k_p += 0.1;
+    k_d += 1;
 }
 
 void button2_callback() {
-    k_p -= 0.1;
+    k_d -= 1;
 }
 
 uint32_t rpm_to_duty(uint32_t rpm) {
@@ -121,9 +121,11 @@ void pid_thread(UNUSED void *vargp) {
     int32_t left_dt = 0;
     int32_t right_dt = 0;
 
-    uint32_t new_duty_cycle_left = 0;
-    uint32_t new_duty_cycle_right = 0;
+    int32_t pid_left = 0;
+    int32_t pid_right = 0;
 
+    int32_t new_dc_left = 0;
+    int32_t new_dc_right = 0;
     
 
     while (1)
@@ -155,11 +157,26 @@ void pid_thread(UNUSED void *vargp) {
         left_e_prev = left_e;
         right_e_prev = right_e;
 
-        new_duty_cycle_left = k_p*left_e + k_i*left_i + k_d*left_dt;
-        new_duty_cycle_right = k_p*right_e + k_i*right_i + k_d*right_dt;
+        pid_left = k_p*left_e + k_i*left_i + k_d*left_dt;
+        pid_right = k_p*right_e + k_i*right_i + k_d*right_dt;
 
-        motor_set(LEFT_MOTOR, new_duty_cycle_left, MOTOR_FORWARD);
-        motor_set(RIGHT_MOTOR, new_duty_cycle_right, MOTOR_FORWARD);
+        new_dc_left = left_enc.duty_cycle+pid_left;
+        new_dc_right = right_enc.duty_cycle+pid_right;
+
+        if (new_dc_left > 100) {
+            new_dc_left = 100;
+        } else if (new_dc_left < 0) {
+            new_dc_left = 0;
+        }
+
+        if (new_dc_right > 100) {
+            new_dc_right = 100;
+        } else if (new_dc_right < 0) {
+            new_dc_right = 0;
+        }
+
+        motor_set(LEFT_MOTOR, new_dc_left, MOTOR_FORWARD);
+        motor_set(RIGHT_MOTOR, new_dc_right, MOTOR_FORWARD);
 
         //printf("%lu,%lu\n", measured_duty_left, measured_duty_right);
 
@@ -187,7 +204,7 @@ int main(UNUSED int argc, UNUSED char const *argv[])
     thread_init(2, 256, NULL, 0);
     thread_create(&pid_thread, 1, 5, PID_T, NULL); // 40 ms per period
 
-    thread_create(&uart_thread, 1, 5, PID_T, NULL);
+    thread_create(&uart_thread, 2, 5, PID_T, NULL);
 
     scheduler_start(FREQ); //2 milliseconds per tick
 
