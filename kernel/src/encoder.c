@@ -41,9 +41,9 @@ void encoder_init(enum encoder_mapping encoder, struct encoder_pin_attr *attr)
 
     // Initialize GPIOs to be MODE_INPUT, PUSH_PULL, HIGH_SPEED, NO PULL, ALT0
     gpio_init(attr->encoder_pin_a.port, attr->encoder_pin_a.num, MODE_INPUT,
-              OUTPUT_PUSH_PULL, OUTPUT_SPEED_HIGH, PUPD_NONE, ALT0);
+              OUTPUT_PUSH_PULL, OUTPUT_SPEED_HIGH, PUPD_PULL_UP, ALT0);
     gpio_init(attr->encoder_pin_b.port, attr->encoder_pin_b.num, MODE_INPUT,
-              OUTPUT_PUSH_PULL, OUTPUT_SPEED_HIGH, PUPD_NONE, ALT0);
+              OUTPUT_PUSH_PULL, OUTPUT_SPEED_HIGH, PUPD_PULL_UP, ALT0);
 
     // Configure external interrupts to be both rising and falling edge
     enable_exti(attr->encoder_pin_a.port, attr->encoder_pin_a.num,
@@ -96,9 +96,9 @@ int sys_register_encoder_callback(uint32_t encoder,
 // your PCB design decisions may make your life either easier or harder!
 void encoder_irq_handler_left()
 {   
-    gpio_set(LEDG_PORT, LEDG_CHANNEL);
-    for (int i = 0; i < 100000; i++);
-    gpio_clr(LEDG_PORT, LEDG_CHANNEL);
+    // gpio_set(LEDG_PORT, LEDG_CHANNEL);
+    // for (int i = 0; i < 100000; i++);
+    // gpio_clr(LEDG_PORT, LEDG_CHANNEL);
 
     if(encoder_attributes[ENCODER_LEFT].encoder_isr_callback != NULL) {
         uint32_t a = gpio_read(GPIO_PIN(ENCODER_LEFT, a));
@@ -112,9 +112,9 @@ void encoder_irq_handler_left()
 
 void encoder_irq_handler_right()
 {
-    gpio_set(LEDR_PORT, LEDR_CHANNEL);
-    for (int i = 0; i < 100000; i++);
-    gpio_clr(LEDR_PORT, LEDR_CHANNEL);
+    // gpio_set(LEDR_PORT, LEDR_CHANNEL);
+    // for (int i = 0; i < 100000; i++);
+    // gpio_clr(LEDR_PORT, LEDR_CHANNEL);
 
     if(encoder_attributes[ENCODER_RIGHT].encoder_isr_callback != NULL) {
         uint32_t a = gpio_read(GPIO_PIN(ENCODER_RIGHT, a));

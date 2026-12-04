@@ -164,6 +164,7 @@ int kernel_main() {
     gpio_clr(LEDG_PORT, LEDG_CHANNEL);
 
     uart_init(BAUD_RATE_115200);
+
     // i2c_master_init();
     enter_user_mode();  
 
