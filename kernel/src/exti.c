@@ -100,7 +100,7 @@ void disable_exti(uint32_t channel)
 void exti_clear_pending_bit(uint32_t channel)
 {
     struct exti *exti_r = EXTI_BASE;
-    exti_r->pr = 0b1<<channel;
+    exti_r->pr |= 0b1<<channel;
 }
 
 // Note: Add your IRQ handlers here
