@@ -96,9 +96,9 @@ int sys_register_encoder_callback(uint32_t encoder,
 // your PCB design decisions may make your life either easier or harder!
 void encoder_irq_handler_left()
 {   
-    gpio_set(LEDR_PORT, LEDR_CHANNEL);
+    gpio_set(LEDG_PORT, LEDG_CHANNEL);
     for (int i = 0; i < 100000; i++);
-    gpio_clr(LEDR_PORT, LEDR_CHANNEL);
+    gpio_clr(LEDG_PORT, LEDG_CHANNEL);
 
     if(encoder_attributes[ENCODER_LEFT].encoder_isr_callback != NULL) {
         uint32_t a = gpio_read(GPIO_PIN(ENCODER_LEFT, a));
@@ -112,9 +112,9 @@ void encoder_irq_handler_left()
 
 void encoder_irq_handler_right()
 {
-    gpio_set(LEDG_PORT, LEDG_CHANNEL);
+    gpio_set(LEDR_PORT, LEDR_CHANNEL);
     for (int i = 0; i < 100000; i++);
-    gpio_clr(LEDG_PORT, LEDG_CHANNEL);
+    gpio_clr(LEDR_PORT, LEDR_CHANNEL);
 
     if(encoder_attributes[ENCODER_RIGHT].encoder_isr_callback != NULL) {
         uint32_t a = gpio_read(GPIO_PIN(ENCODER_RIGHT, a));
