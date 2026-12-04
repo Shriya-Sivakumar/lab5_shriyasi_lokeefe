@@ -44,7 +44,7 @@ def read_uart():
             t, m, k_d = ser.readline().decode().strip().split(",")
             target.append(float(t))
             measured.append(float(m))
-            K_D.append(float(k_d))
+            K_D.append(float(k_d)/100)
         except ValueError:
             pass
 
@@ -53,17 +53,19 @@ threading.Thread(target=read_uart, daemon=True).start()
 fig, ax = plt.subplots()
 target_line, = ax.plot(list(target), label="target")
 measured_line, = ax.plot(list(measured), label="measured")
-k_d_line, = ax.plot(list(K_D), label="K_D");
+k_d_text = ax.text(0.02, 0.95, "", transform=ax.transAxes,
+                   fontsize=12, va="top",
+                   bbox=dict(boxstyle="round", facecolor="white", alpha=0.8))
 
 ax.legend()
 
 def update(frame):
     target_line.set_ydata(list(target))
     measured_line.set_ydata(list(measured))
-    k_d_line.set_ydata(list(K_D))
+    k_d_text.set_text(f"K_D = {K_D[-1]:.2f}")
     ax.relim()
     ax.autoscale_view()
-    return target_line, measured_line
+    return target_line, measured_line, k_d_text
 
 ani = FuncAnimation(fig, update, interval=50)
 plt.show()

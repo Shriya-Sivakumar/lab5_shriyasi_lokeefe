@@ -47,9 +47,9 @@ typedef struct user_encoder
 volatile user_encoder_t left_enc;
 volatile user_encoder_t right_enc;
 
-volatile int32_t k_p = 1;
-volatile int32_t k_i = 0;
-volatile int32_t k_d = 0;
+volatile float k_p = 1;
+volatile float k_i = 0;
+volatile float k_d = 0;
 
 volatile int32_t duty_cycle = 25;
 
@@ -87,7 +87,7 @@ void button1_callback() {
     // if (duty_cycle > 100) {
     //     duty_cycle = 100;
     // } 
-    k_d += 1;
+    k_d += 0.1;
 
 }
 
@@ -97,7 +97,7 @@ void button2_callback() {
     //     duty_cycle = 0;
     // } 
 
-    k_d -= 1;
+    k_d -= 0.1;
 }
 
 uint32_t rpm_left_bracket_idx(uint32_t rpm) {
@@ -318,7 +318,7 @@ void pid_thread(UNUSED void *vargp) {
 
 void uart_thread(UNUSED void *vargp) {
     while (1) {
-        printf("%lu,%lu,%lu\n", left_enc.duty_cycle, new_dc_left, k_d);
+        printf("%lu,%lu,%ld\n", left_enc.duty_cycle, new_dc_left, (int32_t)(k_d*100));
         wait_until_next_period();
     }
 }
