@@ -93,7 +93,6 @@ void disable_exti(uint32_t channel)
     exti_r->emr  &= ~((0b1)<<channel);
     exti_r->rtsr &= ~((0b1)<<channel);
     exti_r->ftsr &= ~((0b1)<<channel);
-    rcc_r->apb2_enr &= ~(RCC_APB2_SYSCFG_EN);
     syscfg_r->exti[EXTICR_x] &= ~(0b1111<<(BITS_PER_EXTI*EXTI_x));
 
     nvic_irq(irq_from_channel(channel), IRQ_DISABLE);
