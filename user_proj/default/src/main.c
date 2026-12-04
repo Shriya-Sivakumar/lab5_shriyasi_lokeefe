@@ -33,7 +33,7 @@ typedef enum encoder_state
     STATE_1 = 1,
     STATE_2 = 3,
     STATE_3 = 2
-} encoder_state_t;
+} encoder_state_t; 
 
 typedef struct user_encoder 
 {
@@ -50,6 +50,8 @@ volatile user_encoder_t right_enc;
 volatile int32_t k_p = 1;
 volatile int32_t k_i = 0;
 volatile int32_t k_d = 0;
+
+//test
 
 void encoder_callback_left(uint32_t encoder_A, uint32_t encoder_B) {
     left_enc.prev = left_enc.curr;
