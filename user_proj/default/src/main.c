@@ -7,6 +7,7 @@
 #include <349_threads.h>
 #include <stdio.h>
 #include <stdbool.h>
+#include <lcd_driver.h>
 
 
 //These are arbitrary may need to change with experimentation
@@ -224,6 +225,9 @@ uint32_t measured_duty_right = 0;
 int32_t new_dc_left = 0;
 int32_t new_dc_right = 0;
 
+int32_t left_e=0;
+int32_t right_e=0;
+
 void pid_thread(UNUSED void *vargp) {
     // Initialize encoders and register call back functions
     left_enc.prev = STATE_0;
@@ -274,8 +278,8 @@ void pid_thread(UNUSED void *vargp) {
         // printf("left: %lu,%lu,%ld\n", rpm_left, measured_duty_left, duty_cycle);
         // printf("right: %lu,%lu,%ld\n", rpm_right, measured_duty_right, duty_cycle);
 
-        int32_t left_e = left_enc.duty_cycle - measured_duty_left;
-        int32_t right_e = right_enc.duty_cycle - measured_duty_right;
+        left_e = left_enc.duty_cycle - measured_duty_left;
+        right_e = right_enc.duty_cycle - measured_duty_right;
 
         left_i += left_e;
         right_i += right_e;
@@ -323,6 +327,36 @@ void uart_thread(UNUSED void *vargp) {
     }
 }
 
+uint32_t current_LCD_disp = 0;
+
+void lcd_thread(UNUSED void *vargp) {
+    while (1) {
+
+        void lcd_print(char *input);
+        void lcd_set_cursor(uint8_t row, uint8_t col);
+        void lcd_clear();
+        
+        if(current_LCD_disp == 0){
+            current_LCD_disp = 1;
+            lcd_clear();
+            lcd_set_cursor(0, 0);
+            lcd_print("LE: ");
+            lcd_set_cursor(1, 0);
+            lcd_print("P: I: D:");
+
+        } else {
+            current_LCD_disp = 0;
+            lcd_clear();
+            lcd_set_cursor(0, 0);
+            lcd_print("RE: ");
+            lcd_set_cursor(1, 0);
+            lcd_print("P: I: D:");
+        }
+
+        wait_until_next_period();
+    }
+}
+
 
 int main(UNUSED int argc, UNUSED char const *argv[])
 {
@@ -333,10 +367,14 @@ int main(UNUSED int argc, UNUSED char const *argv[])
     register_button_callback(BUTTON1, &button1_callback);
     register_button_callback(BUTTON2, &button2_callback);
 
+    lcd_driver_init(); //LCD
+
     thread_init(2, 256, NULL, 0);
     thread_create(&pid_thread, 1, 5, PID_T, NULL); // 40 ms per period
 
     thread_create(&uart_thread, 2, 5, PID_T, NULL);
+
+    thread_create(&lcd_thread, 3, 5, 500, NULL);
 
     scheduler_start(FREQ); //2 milliseconds per tick
 
