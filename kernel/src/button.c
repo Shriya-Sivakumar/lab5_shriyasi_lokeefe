@@ -15,6 +15,7 @@
 #define BUTTON2_PORT GPIO_B
 #define BUTTON2_CHANNEL 10
 
+#define BUTTON1_IRQ 23
 #define BUTTON2_IRQ 40
 
 #define LEDR_PORT GPIO_B
