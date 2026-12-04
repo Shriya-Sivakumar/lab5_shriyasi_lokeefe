@@ -53,7 +53,7 @@ threading.Thread(target=read_uart, daemon=True).start()
 fig, ax = plt.subplots()
 target_line, = ax.plot(list(target), label="target")
 measured_line, = ax.plot(list(measured), label="measured")
-k_d_line = ax.plot(list(K_D), label="K_D");
+k_d_line, = ax.plot(list(K_D), label="K_D");
 
 ax.legend()
 

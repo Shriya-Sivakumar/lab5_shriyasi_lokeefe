@@ -7,6 +7,7 @@
 #include <stdint.h>
 #include <unistd.h>
 #include <button.h>
+#include <systick.h>
 
 #define NUM_BUTTONS 2
 
@@ -28,6 +29,10 @@ static button_func_t button_functions[NUM_BUTTONS] = {
     {.button_callback = NULL},
     {.button_callback = NULL}
 };
+
+// for debouncing
+volatile uint32_t last_time_button1 = 0;
+volatile uint32_t last_time_button2 = 0;
 
 /** @brief call this after calling encoder_init */
 void buttons_init() {
@@ -64,10 +69,15 @@ void button1_irq_handler() {
     // gpio_set(LEDR_PORT, LEDR_CHANNEL);
     // for (int i = 0; i < 100000; i++);
     // gpio_clr(LEDR_PORT, LEDR_CHANNEL);
-    if (button_functions[BUTTON1].button_callback != NULL) {
-        button_functions[BUTTON1].button_callback();
-    }
+    uint32_t curr_time = systick_get_ticks();
+    uint32_t passed_ticks = curr_time - last_time_button1;
     exti_clear_pending_bit(BUTTON1_CHANNEL);
+    if (passed_ticks > 5) {
+        if (button_functions[BUTTON1].button_callback != NULL) {
+            button_functions[BUTTON1].button_callback();
+        }
+        last_time_button1 = curr_time;
+    }
 }
 
 void button2_irq_handler() {
@@ -75,10 +85,15 @@ void button2_irq_handler() {
     // gpio_set(LEDG_PORT, LEDG_CHANNEL);
     // for (int i = 0; i < 100000; i++);
     // gpio_clr(LEDG_PORT, LEDG_CHANNEL);
-    if (button_functions[BUTTON2].button_callback != NULL) {
-        button_functions[BUTTON2].button_callback();
-    }
+    uint32_t curr_time = systick_get_ticks();
+    uint32_t passed_ticks = curr_time - last_time_button2;
     exti_clear_pending_bit(BUTTON2_CHANNEL);
+    if (passed_ticks > 5) {
+        if (button_functions[BUTTON2].button_callback != NULL) {
+            button_functions[BUTTON2].button_callback();
+        }
+        last_time_button2 = curr_time;
+    }
 }
 
 

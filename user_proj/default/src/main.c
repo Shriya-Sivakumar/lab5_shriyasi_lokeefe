@@ -17,7 +17,7 @@
 #define K_I 0
 #define K_D 0
 
-#define FREQ 100
+#define FREQ 100 // 10 ms per tick
 #define PID_T 20
 #define DUTY_CYC 50
 
@@ -51,7 +51,7 @@ volatile int32_t k_p = 1;
 volatile int32_t k_i = 0;
 volatile int32_t k_d = 0;
 
-volatile int32_t duty_cycle = 50;
+volatile int32_t duty_cycle = 25;
 
 uint32_t left_rpm_bracket[13] = {0, 38, 112, 166, 198, 223, 241, 251, 270, 278, 288, 292, 293};
 uint32_t right_rpm_bracket[13] = {0, 35, 103, 150, 185, 212, 232, 245, 264, 274, 280, 290, 295};
@@ -336,7 +336,7 @@ int main(UNUSED int argc, UNUSED char const *argv[])
     thread_init(2, 256, NULL, 0);
     thread_create(&pid_thread, 1, 5, PID_T, NULL); // 40 ms per period
 
-    // thread_create(&uart_thread, 2, 5, PID_T, NULL);
+    thread_create(&uart_thread, 2, 5, PID_T, NULL);
 
     scheduler_start(FREQ); //2 milliseconds per tick
 
