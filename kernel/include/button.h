@@ -11,7 +11,7 @@ typedef struct button_func {
 
 
 
-void button_init();
+void buttons_init();
 
 void button_stop(button_t button);
 

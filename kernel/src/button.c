@@ -45,17 +45,17 @@ void buttons_init() {
 
 void button_stop(button_t button) {
     if (button == BUTTON1) {
-        disable_exti(BUTTON1_PORT, BUTTON1_CHANNEL);
+        disable_exti(BUTTON1_CHANNEL);
     } else {
-        disable_exti(BUTTON2_PORT, BUTTON2_CHANNEL);
+        disable_exti(BUTTON2_CHANNEL);
     }
 }
 
 
 void sys_register_button_callback(button_t button, void (*callback)(void)){
-    if (button >= NUM_BUTTONS) {
-        return -1;
-    }
+    // if (button >= NUM_BUTTONS) {
+    //     //return -1;
+    // }
     button_functions[button].button_callback = callback;
 };
 
@@ -67,7 +67,7 @@ void button1_irq_handler() {
     if (button_functions[BUTTON1].button_callback != NULL) {
         button_functions[BUTTON1].button_callback();
     }
-    exti_clear_pending_bit(BUTTON1_PORT, BUTTON1_CHANNEL);
+    exti_clear_pending_bit(BUTTON1_CHANNEL);
 }
 
 void button2_irq_handler() {
@@ -78,7 +78,7 @@ void button2_irq_handler() {
     if (button_functions[BUTTON2].button_callback != NULL) {
         button_functions[BUTTON2].button_callback();
     }
-    exti_clear_pending_bit(BUTTON2_PORT, BUTTON2_CHANNEL);
+    exti_clear_pending_bit(BUTTON2_CHANNEL);
 }
 
 

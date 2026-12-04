@@ -18,6 +18,7 @@
 #include <servok.h>
 #include <printk.h>
 #include <motor_driver.h>
+#include <button.h>
 
 /** @brief Index of saved pc */
 #define FRAME_PC (6)
@@ -155,7 +156,10 @@ void svc_c_handler(uint32_t *frame)
     break;
   
   case SVC_REG_BUT_CALLBACK:
-    frame[0] = sys_register_button_callback((uint32_t)arg0, (void*)arg1);
+    frame[0] = 0;
+    
+    sys_register_button_callback((uint32_t)arg0, (void*)arg1);
+
     break;
     
   default:

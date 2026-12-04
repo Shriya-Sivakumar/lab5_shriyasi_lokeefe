@@ -47,9 +47,9 @@ typedef struct user_encoder
 volatile user_encoder_t left_enc;
 volatile user_encoder_t right_enc;
 
-volatile k_p = 1;
-volatile k_i = 0;
-volatile k_d = 0;
+volatile int32_t k_p = 1;
+volatile int32_t k_i = 0;
+volatile int32_t k_d = 0;
 
 void encoder_callback_left(uint32_t encoder_A, uint32_t encoder_B) {
     left_enc.prev = left_enc.curr;

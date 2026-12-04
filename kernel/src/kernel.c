@@ -27,6 +27,7 @@
 #include "pwm.h"
 #include "motor_driver.h"
 #include "encoder.h"
+#include "button.h"
 
 #define NUM_MOTORS 2
 
