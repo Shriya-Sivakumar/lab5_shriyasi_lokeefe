@@ -56,7 +56,7 @@ void encoder_callback_right(uint32_t encoder_A, uint32_t encoder_B) {
     return;
 }
 
-void pid_thread() {
+void pid_thread(UNUSED void *vargp) {
     // Initialize encoders and register call back functions
     left_enc.prev = STATE_0;
     left_enc.curr = STATE_0;
@@ -67,20 +67,26 @@ void pid_thread() {
     right_enc.ticks = 0;
     right_enc.rpm = 0;
     printf("before register\n");
-    register_encoder_callback(LEFT_ENCODER, &encoder_callback_left);
-    register_encoder_callback(RIGHT_ENCODER, &encoder_callback_right);
+    
+    
 
     while (1)
     {
         printf("left ticks %ld right ticks %ld\n", left_enc.ticks, right_enc.ticks);
-        for (int i = 0; i < 100000; i++);
+        wait_until_next_period();
     }
 }
 
 int main(UNUSED int argc, UNUSED char const *argv[])
 {
 
-    pid_thread();
+    register_encoder_callback(LEFT_ENCODER, &encoder_callback_left);
+    register_encoder_callback(RIGHT_ENCODER, &encoder_callback_right);
+
+    thread_init(2, 256, NULL, 0);
+    thread_create(&pid_thread, 1, 5, 20, NULL);
+
+    scheduler_start(1000);
 
     return RET_0349;
 }
