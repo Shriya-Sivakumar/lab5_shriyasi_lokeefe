@@ -71,6 +71,9 @@ uint32_t rpm_to_duty(uint32_t rpm) {
     return 2.33*rpm - 70;
 }
 
+uint32_t measured_duty_left = 0;
+uint32_t measured_duty_right = 0;
+
 void pid_thread(UNUSED void *vargp) {
     // Initialize encoders and register call back functions
     left_enc.prev = STATE_0;
@@ -87,7 +90,7 @@ void pid_thread(UNUSED void *vargp) {
     motor_set(LEFT_MOTOR, DUTY_CYC, MOTOR_FORWARD);
     motor_set(RIGHT_MOTOR, DUTY_CYC, MOTOR_FORWARD);
 
-    printf("before register\n");
+    //printf("before register\n");
 
     int32_t left_i = 0;
     int32_t right_i = 0;
@@ -108,14 +111,18 @@ void pid_thread(UNUSED void *vargp) {
     {
         uint32_t rpm_left = ((left_enc.ticks*60.*FREQ)/(TICKS_PER_REV_LEFT*PID_T));
         uint32_t rpm_right = ((right_enc.ticks*60.*FREQ)/(TICKS_PER_REV_RIGHT*PID_T));
-        printf("lt: %lu\n", left_enc.ticks);
-        printf("rt: %lu\n", right_enc.ticks);
+        //printf("lt: %lu\n", left_enc.ticks);
+        //printf("rt: %lu\n", right_enc.ticks);
+
+        //printf("lt: %lu ", rpm_left);
+        //printf("rt: %lu\n", rpm_right);
         left_enc.ticks = 0;
         right_enc.ticks = 0;
         left_enc.rpm = rpm_left;
         right_enc.rpm = rpm_right;
-        uint32_t measured_duty_left = rpm_to_duty(left_enc.rpm);
-        uint32_t measured_duty_right = rpm_to_duty(right_enc.rpm);
+        
+        measured_duty_left = rpm_to_duty(left_enc.rpm);
+        measured_duty_right = rpm_to_duty(right_enc.rpm);
 
         int32_t left_e = left_enc.duty_cycle - measured_duty_left;
         int32_t right_e = right_enc.duty_cycle - measured_duty_right;
@@ -135,7 +142,7 @@ void pid_thread(UNUSED void *vargp) {
         motor_set(LEFT_MOTOR, new_duty_cycle_left, MOTOR_FORWARD);
         motor_set(RIGHT_MOTOR, new_duty_cycle_right, MOTOR_FORWARD);
 
-        printf("%lu,%lu\n", measured_duty_left, measured_duty_right);
+        //printf("%lu,%lu\n", measured_duty_left, measured_duty_right);
 
         wait_until_next_period();
     }
@@ -143,10 +150,9 @@ void pid_thread(UNUSED void *vargp) {
 
 void uart_thread(UNUSED void *vargp) {
     while (1) {
-        printf("%lu,%lu\n", 50UL, left_enc.ticks);
+        printf("%lu,%lu\n", measured_duty_left, measured_duty_right);
         wait_until_next_period();
     }
-    wait_until_next_period();
 }
 
 int main(UNUSED int argc, UNUSED char const *argv[])
@@ -158,7 +164,7 @@ int main(UNUSED int argc, UNUSED char const *argv[])
     thread_init(2, 256, NULL, 0);
     thread_create(&pid_thread, 1, 5, PID_T, NULL); // 40 ms per period
 
-    //thread_create(&uart_thread, 1, 5, PID_T, NULL);
+    thread_create(&uart_thread, 1, 5, PID_T, NULL);
 
     scheduler_start(FREQ); //2 milliseconds per tick
 
