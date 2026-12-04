@@ -19,7 +19,7 @@
 
 #define FREQ 100
 #define PID_T 20
-#define DUTY_CYC 90
+#define DUTY_CYC 50
 
 // Change this after measuring
 #define TICKS_PER_REV_LEFT 1360
@@ -51,6 +51,10 @@ volatile int32_t k_p = 1;
 volatile int32_t k_i = 0;
 volatile int32_t k_d = 0;
 
+volatile int32_t duty_cycle = 50;
+
+uint32_t left_rpm_bracket[13] = {0, 38, 112, 166, 198, 223, 241, 251, 270, 278, 288, 292, 293};
+uint32_t right_rpm_bracket[13] = {0, 35, 103, 150, 185, 212, 232, 245, 264, 274, 280, 290, 295};
 //test
 
 void encoder_callback_left(uint32_t encoder_A, uint32_t encoder_B) {
@@ -79,16 +83,140 @@ void encoder_callback_right(uint32_t encoder_A, uint32_t encoder_B) {
  */
 
 void button1_callback() {
+    // duty_cycle += 5;
+    // if (duty_cycle > 100) {
+    //     duty_cycle = 100;
+    // } 
     k_d += 1;
+
 }
 
 void button2_callback() {
+    // duty_cycle -= 5;
+    // if (duty_cycle < 0) {
+    //     duty_cycle = 0;
+    // } 
+
     k_d -= 1;
 }
 
-uint32_t rpm_to_duty(uint32_t rpm) {
-    return 2.33*rpm - 70;
+uint32_t rpm_left_bracket_idx(uint32_t rpm) {
+    for (int i = 0; i < 13; i++) {
+        if (rpm < left_rpm_bracket[i]) {
+            return i;
+        }
+    }
+    return 12;
 }
+
+uint32_t rpm_right_bracket_idx(uint32_t rpm) {
+    for (int i = 0; i < 13; i++) {
+        if (rpm < right_rpm_bracket[i]) {
+            return i;
+        }
+    }
+    return 12;
+}
+
+
+uint32_t rpm_to_duty_table_left(uint32_t rpm) {
+    if (rpm == 0) {
+        return 0;
+    } else if (rpm <= 38) {
+        return 10;
+    } else if (rpm <= 112) {
+        return 15;
+    } else if (rpm <= 166) {
+        return 20;
+    } else if (rpm <= 198) {
+        return 25;
+    } else if (rpm <= 223) {
+        return 30;
+    } else if (rpm <= 241) {
+        return 35;
+    } else if (rpm <= 251) {
+        return 40;
+    } else if (rpm <= 270) {
+        return 50;
+    } else if (rpm <= 278) {
+        return 60;
+    } else if (rpm <= 288) {
+        return 70;
+    } else if (rpm <= 292) {
+        return 80;
+    } else if (rpm <= 293) {
+        return 90;
+    } else {
+        return 100;
+    }
+}
+
+uint32_t rpm_to_duty_table_right(uint32_t rpm) {
+    if (rpm == 0) {
+        return 0;
+    } else if (rpm <= 35) {
+        return 10;
+    } else if (rpm <= 103) {
+        return 15;
+    } else if (rpm <= 150) {
+        return 20;
+    } else if (rpm <= 185) {
+        return 25;
+    } else if (rpm <= 212) {
+        return 30;
+    } else if (rpm <= 232) {
+        return 35;
+    } else if (rpm <= 245) {
+        return 40;
+    } else if (rpm <= 264) {
+        return 50;
+    } else if (rpm <= 274) {
+        return 60;
+    } else if (rpm <= 280) {
+        return 70;
+    } else if (rpm <= 290) {
+        return 80;
+    } else if (rpm <= 295) {
+        return 90;
+    } else {
+        return 100;
+    }
+}
+
+uint32_t rpm_to_duty_left(uint32_t rpm) {
+    uint32_t rpm_high = left_rpm_bracket[rpm_left_bracket_idx(rpm)];
+    uint32_t rpm_low;
+    if (rpm_high == 0) {
+        return 0;
+    } else {
+        rpm_low = left_rpm_bracket[rpm_high - 1];
+    }
+
+    uint32_t duty_high = rpm_to_duty_table_left(rpm_high);
+    uint32_t duty_low = rpm_to_duty_table_left(rpm_low);
+
+    //interpolate
+    uint32_t dc = duty_low + (((rpm - rpm_low)*(duty_high - duty_low))/(rpm_high - rpm_low));
+    return dc;
+}
+
+uint32_t rpm_to_duty_right(uint32_t rpm) {
+    uint32_t rpm_high = right_rpm_bracket[rpm_right_bracket_idx(rpm)];
+    uint32_t rpm_low;
+    if (rpm_high == 0) {
+        return 0;
+    } else {
+        rpm_low = right_rpm_bracket[rpm_high - 1];
+    }
+
+    uint32_t duty_high = rpm_to_duty_table_right(rpm_high);
+    uint32_t duty_low = rpm_to_duty_table_right(rpm_low);
+
+    //interpolate
+    uint32_t dc = duty_low + (((rpm - rpm_low)*(duty_high - duty_low))/(rpm_high - rpm_low));
+    return dc;
+}
+
 
 uint32_t measured_duty_left = 0;
 uint32_t measured_duty_right = 0;
@@ -102,15 +230,15 @@ void pid_thread(UNUSED void *vargp) {
     left_enc.curr = STATE_0;
     left_enc.ticks = 0;
     left_enc.rpm = 0;
-    left_enc.duty_cycle = DUTY_CYC;
+    left_enc.duty_cycle = duty_cycle;
     right_enc.prev = STATE_0;
     right_enc.curr = STATE_0;
     right_enc.ticks = 0;
     right_enc.rpm = 0;
-    right_enc.duty_cycle = DUTY_CYC;
+    right_enc.duty_cycle = duty_cycle;
 
-    motor_set(LEFT_MOTOR, DUTY_CYC, MOTOR_FORWARD);
-    motor_set(RIGHT_MOTOR, DUTY_CYC, MOTOR_FORWARD);
+    motor_set(LEFT_MOTOR, duty_cycle, MOTOR_FORWARD);
+    motor_set(RIGHT_MOTOR, duty_cycle, MOTOR_FORWARD);
 
     //printf("before register\n");
 
@@ -135,15 +263,16 @@ void pid_thread(UNUSED void *vargp) {
         //printf("lt: %lu\n", left_enc.ticks);
         //printf("rt: %lu\n", right_enc.ticks);
 
-        //printf("lt: %lu ", rpm_left);
-        //printf("rt: %lu\n", rpm_right);
         left_enc.ticks = 0;
         right_enc.ticks = 0;
         left_enc.rpm = rpm_left;
         right_enc.rpm = rpm_right;
         
-        measured_duty_left = rpm_to_duty(left_enc.rpm);
-        measured_duty_right = rpm_to_duty(right_enc.rpm);
+        measured_duty_left = rpm_to_duty_left(left_enc.rpm);
+        measured_duty_right = rpm_to_duty_right(right_enc.rpm);
+
+        // printf("left: %lu,%lu,%ld\n", rpm_left, measured_duty_left, duty_cycle);
+        // printf("right: %lu,%lu,%ld\n", rpm_right, measured_duty_right, duty_cycle);
 
         int32_t left_e = left_enc.duty_cycle - measured_duty_left;
         int32_t right_e = right_enc.duty_cycle - measured_duty_right;
@@ -175,6 +304,9 @@ void pid_thread(UNUSED void *vargp) {
             new_dc_right = 0;
         }
 
+        // motor_set(LEFT_MOTOR, duty_cycle, MOTOR_FORWARD);
+        // motor_set(RIGHT_MOTOR, duty_cycle, MOTOR_FORWARD);
+
         motor_set(LEFT_MOTOR, new_dc_left, MOTOR_FORWARD);
         motor_set(RIGHT_MOTOR, new_dc_right, MOTOR_FORWARD);
 
@@ -204,7 +336,7 @@ int main(UNUSED int argc, UNUSED char const *argv[])
     thread_init(2, 256, NULL, 0);
     thread_create(&pid_thread, 1, 5, PID_T, NULL); // 40 ms per period
 
-    thread_create(&uart_thread, 2, 5, PID_T, NULL);
+    // thread_create(&uart_thread, 2, 5, PID_T, NULL);
 
     scheduler_start(FREQ); //2 milliseconds per tick
 
