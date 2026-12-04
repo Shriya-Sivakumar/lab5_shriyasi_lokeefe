@@ -4,6 +4,7 @@
 #include <gpio.h>
 #include <unistd.h>
 
+
 enum encoder_mapping
 {
     ENCODER_LEFT = 0,
