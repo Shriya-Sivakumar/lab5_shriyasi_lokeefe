@@ -75,6 +75,8 @@ void enable_exti(gpio_port port, uint32_t channel, uint32_t edge)
     rcc_r->apb2_enr |= RCC_APB2_SYSCFG_EN;
     syscfg_r->exti[EXTICR_x] |= port<<(BITS_PER_EXTI*EXTI_x);
 
+    
+
     nvic_irq(irq_from_channel(channel), IRQ_ENABLE);
 
     
@@ -100,7 +102,7 @@ void disable_exti(uint32_t channel)
 void exti_clear_pending_bit(uint32_t channel)
 {
     struct exti *exti_r = EXTI_BASE;
-    exti_r->pr |= 0b1<<channel;
+    exti_r->pr = 0b1<<channel;
 }
 
 // Note: Add your IRQ handlers here

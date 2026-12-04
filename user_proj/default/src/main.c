@@ -66,6 +66,7 @@ void pid_thread() {
     right_enc.curr = STATE_0;
     right_enc.ticks = 0;
     right_enc.rpm = 0;
+    printf("before register\n");
     register_encoder_callback(LEFT_ENCODER, &encoder_callback_left);
     register_encoder_callback(RIGHT_ENCODER, &encoder_callback_right);
 
