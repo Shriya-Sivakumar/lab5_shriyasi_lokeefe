@@ -14,6 +14,8 @@ typedef enum motor { LEFT_MOTOR, RIGHT_MOTOR } motor_t;
 
 typedef enum button {BUTTON1, BUTTON2} button_t;
 
+
+
 /**
  * @brief Register a callback for encoder interrupts
  *
@@ -47,5 +49,15 @@ typedef enum motor_direction {
  *
  */
 void motor_set(motor_t motor, uint32_t duty_cycle, direction_t direction);
+
+void lcd_print(char *input);
+
+void lcd_set_cursor(uint8_t row, uint8_t col);
+
+void lcd_clear();
+
+/** NOTE: Call AFTER scheduler_start */
+void lcd_driver_init();
+
 
 #endif /* _349_PERIPHERAL_H */

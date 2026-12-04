@@ -149,6 +149,26 @@ register_button_callback:
   svc SVC_REG_BUT_CALLBACK
   bx lr
 
+.global lcd_print
+lcd_print:
+  svc SVC_LCD_PRINT
+  bx lr
+
+.global lcd_set_cursor
+lcd_set_cursor:
+  svc SVC_LCD_SET_CURSOR
+  bx lr
+
+.global lcd_clear
+lcd_clear:
+  svc SVC_LCD_CLEAR
+  bx lr
+
+.global lcd_driver_init
+lcd_driver_init:
+  svc SVC_LCD_DRIVER_INIT
+  bx lr
+
 /* The following stubs are not required to be implemented */
 
 .global _start

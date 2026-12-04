@@ -168,8 +168,6 @@ int kernel_main() {
 
     uart_init(BAUD_RATE_115200);
 
-    // i2c_master_init();
-
     //sys_motor_set(LEFT_MOTOR, 50, FORWARD);
     //sys_motor_set(RIGHT_MOTOR, 50, FORWARD);
 

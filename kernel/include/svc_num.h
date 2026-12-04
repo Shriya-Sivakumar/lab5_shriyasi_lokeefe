@@ -59,4 +59,9 @@
 
 #define SVC_REG_BUT_CALLBACK 26
 
+#define SVC_LCD_PRINT 27
+#define SVC_LCD_SET_CURSOR 28
+#define SVC_LCD_CLEAR 29
+#define SVC_LCD_DRIVER_INIT 30
+
 #endif /* _SVC_NUM_H_ */

@@ -7,7 +7,6 @@
 #include <349_threads.h>
 #include <stdio.h>
 #include <stdbool.h>
-#include <lcd_driver.h>
 
 
 //These are arbitrary may need to change with experimentation
@@ -48,7 +47,7 @@ typedef struct user_encoder
 volatile user_encoder_t left_enc;
 volatile user_encoder_t right_enc;
 
-volatile float k_p = 1;
+volatile float k_p = 0.4;
 volatile float k_i = 0;
 volatile float k_d = 0;
 
@@ -256,8 +255,8 @@ void pid_thread(UNUSED void *vargp) {
     int32_t left_dt = 0;
     int32_t right_dt = 0;
 
-    int32_t pid_left = 0;
-    int32_t pid_right = 0;
+    float pid_left = 0;
+    float pid_right = 0;
     
 
     while (1)
@@ -293,8 +292,8 @@ void pid_thread(UNUSED void *vargp) {
         pid_left = k_p*left_e + k_i*left_i + k_d*left_dt;
         pid_right = k_p*right_e + k_i*right_i + k_d*right_dt;
 
-        new_dc_left = left_enc.duty_cycle+pid_left;
-        new_dc_right = right_enc.duty_cycle+pid_right;
+        new_dc_left = (int32_t)(left_enc.duty_cycle+pid_left);
+        new_dc_right = (int32_t)(right_enc.duty_cycle+pid_right);
 
         if (new_dc_left > 100) {
             new_dc_left = 100;
@@ -330,6 +329,7 @@ void uart_thread(UNUSED void *vargp) {
 uint32_t current_LCD_disp = 0;
 
 void lcd_thread(UNUSED void *vargp) {
+    lcd_driver_init();
     while (1) {
         
         if(current_LCD_disp == 0){
@@ -363,14 +363,12 @@ int main(UNUSED int argc, UNUSED char const *argv[])
     register_button_callback(BUTTON1, &button1_callback);
     register_button_callback(BUTTON2, &button2_callback);
 
-    lcd_driver_init(); //LCD
-
-    thread_init(2, 256, NULL, 0);
+    thread_init(3, 256, NULL, 0);
     thread_create(&pid_thread, 1, 5, PID_T, NULL); // 40 ms per period
 
     thread_create(&uart_thread, 2, 5, PID_T, NULL);
 
-    thread_create(&lcd_thread, 3, 5, 200, NULL);
+    thread_create(&lcd_thread, 3, 10, 200, NULL);
 
     scheduler_start(FREQ); //2 milliseconds per tick
 

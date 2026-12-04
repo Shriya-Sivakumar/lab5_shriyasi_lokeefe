@@ -3,9 +3,9 @@
 
 #include <unistd.h>
 
-void lcd_driver_init();
-void lcd_print(char *input);
-void lcd_set_cursor(uint8_t row, uint8_t col);
-void lcd_clear();
+void sys_lcd_driver_init();
+void sys_lcd_print(char *input);
+void sys_lcd_set_cursor(uint8_t row, uint8_t col);
+void sys_lcd_clear();
 
 #endif /* _LCD_DRIVER_H_ */
