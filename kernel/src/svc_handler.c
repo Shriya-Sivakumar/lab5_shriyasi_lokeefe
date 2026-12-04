@@ -147,7 +147,7 @@ void svc_c_handler(uint32_t *frame)
   /** TODO: Add cases for set_motor and reg_enc_callback */
 
   case SVC_SET_MOTOR:
-    frame[0] = sys_motor_set((enum motor_mapping)arg0, (uint32_t)arg1, (direction_t)arg3);
+    frame[0] = sys_motor_set((enum motor_mapping)arg0, (uint32_t)arg1, (direction_t)arg2);
     break;
 
   case SVC_REG_ENC_CALLBACK:

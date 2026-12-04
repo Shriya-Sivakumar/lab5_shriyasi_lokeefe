@@ -17,9 +17,13 @@
 #define K_I 0
 #define K_D 0
 
+#define FREQ 100
+#define PID_T 20
+#define DUTY_CYC 100
+
 // Change this after measuring
-#define TICKS_PER_REV_LEFT 1200
-#define TICKS_PER_REV_RIGHT 1200
+#define TICKS_PER_REV_LEFT 1360
+#define TICKS_PER_REV_RIGHT 1360
 
 #define UNUSED __attribute__((unused))
 
@@ -76,8 +80,8 @@ void pid_thread(UNUSED void *vargp) {
     right_enc.rpm = 0;
     right_enc.duty_cycle = 0;
 
-    motor_set(LEFT_MOTOR, 50, MOTOR_FORWARD);
-    motor_set(RIGHT_MOTOR, 50, MOTOR_FORWARD);
+    motor_set(LEFT_MOTOR, DUTY_CYC, MOTOR_FORWARD);
+    motor_set(RIGHT_MOTOR, DUTY_CYC, MOTOR_FORWARD);
 
     printf("before register\n");
     
@@ -85,8 +89,10 @@ void pid_thread(UNUSED void *vargp) {
 
     while (1)
     {
-        uint32_t rpm_left = (left_enc.ticks/40)*1500;
-        uint32_t rpm_right = (right_enc.ticks/40)*1500;
+        uint32_t rpm_left = ((left_enc.ticks*60.*FREQ)/(TICKS_PER_REV_LEFT*PID_T));
+        uint32_t rpm_right = ((right_enc.ticks*60.*FREQ)/(TICKS_PER_REV_RIGHT*PID_T));
+        printf("lt: %lu\n", left_enc.ticks);
+        printf("rt: %lu\n", right_enc.ticks);
         left_enc.ticks = 0;
         right_enc.ticks = 0;
         left_enc.rpm = rpm_left;
@@ -112,11 +118,11 @@ int main(UNUSED int argc, UNUSED char const *argv[])
     register_encoder_callback(RIGHT_ENCODER, &encoder_callback_right);
 
     thread_init(2, 256, NULL, 0);
-    thread_create(&pid_thread, 1, 5, 20, NULL); // 40 ms per period
+    thread_create(&pid_thread, 1, 5, PID_T, NULL); // 40 ms per period
 
-    thread_create(&uart_thread, 1, 5, 50, NULL);
+    //thread_create(&uart_thread, 1, 5, PID_T, NULL);
 
-    scheduler_start(1000000); //2 milliseconds per tick
+    scheduler_start(FREQ); //2 milliseconds per tick
 
     return RET_0349;
 }
