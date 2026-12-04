@@ -331,10 +331,6 @@ uint32_t current_LCD_disp = 0;
 
 void lcd_thread(UNUSED void *vargp) {
     while (1) {
-
-        void lcd_print(char *input);
-        void lcd_set_cursor(uint8_t row, uint8_t col);
-        void lcd_clear();
         
         if(current_LCD_disp == 0){
             current_LCD_disp = 1;
