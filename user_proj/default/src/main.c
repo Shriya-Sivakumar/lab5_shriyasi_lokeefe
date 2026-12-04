@@ -67,6 +67,10 @@ void encoder_callback_right(uint32_t encoder_A, uint32_t encoder_B) {
     return;
 }
 
+uint32_t rpm_to_duty(uint32_t rpm) {
+    return 2.33*rpm - 70;
+}
+
 void pid_thread(UNUSED void *vargp) {
     // Initialize encoders and register call back functions
     left_enc.prev = STATE_0;
@@ -84,7 +88,20 @@ void pid_thread(UNUSED void *vargp) {
     motor_set(RIGHT_MOTOR, DUTY_CYC, MOTOR_FORWARD);
 
     printf("before register\n");
-    
+
+    int32_t left_i = 0;
+    int32_t right_i = 0;
+
+    int32_t left_e_prev = 0;
+    int32_t right_e_prev = 0;
+
+
+    int32_t left_dt = 0;
+    int32_t right_dt = 0;
+
+    uint32_t new_duty_cycle_left = 0;
+    uint32_t new_duty_cycle_right = 0;
+
     
 
     while (1)
@@ -97,7 +114,28 @@ void pid_thread(UNUSED void *vargp) {
         right_enc.ticks = 0;
         left_enc.rpm = rpm_left;
         right_enc.rpm = rpm_right;
-        printf("%lu,%lu\n", left_enc.rpm, right_enc.rpm);
+        uint32_t measured_duty_left = rpm_to_duty(left_enc.rpm);
+        uint32_t measured_duty_right = rpm_to_duty(right_enc.rpm);
+
+        int32_t left_e = left_enc.duty_cycle - measured_duty_left;
+        int32_t right_e = right_enc.duty_cycle - measured_duty_right;
+
+        left_i += left_e;
+        right_i += right_e;
+
+        left_dt = left_e - left_e_prev;
+        right_dt = right_e - right_e_prev;
+
+        left_e_prev = left_e;
+        right_e_prev = right_e;
+
+        new_duty_cycle_left = K_P*left_e + K_I*left_i + K_D*left_dt;
+        new_duty_cycle_right = K_P*right_e + K_I*right_i + K_D*right_dt;
+
+        motor_set(LEFT_MOTOR, new_duty_cycle_left, MOTOR_FORWARD);
+        motor_set(RIGHT_MOTOR, new_duty_cycle_right, MOTOR_FORWARD);
+
+        printf("%lu,%lu\n", measured_duty_left, measured_duty_right);
 
         wait_until_next_period();
     }
