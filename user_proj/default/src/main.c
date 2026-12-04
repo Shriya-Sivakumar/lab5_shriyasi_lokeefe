@@ -19,7 +19,7 @@
 
 #define FREQ 100
 #define PID_T 20
-#define DUTY_CYC 100
+#define DUTY_CYC 90
 
 // Change this after measuring
 #define TICKS_PER_REV_LEFT 1360
@@ -77,12 +77,12 @@ void pid_thread(UNUSED void *vargp) {
     left_enc.curr = STATE_0;
     left_enc.ticks = 0;
     left_enc.rpm = 0;
-    left_enc.duty_cycle = 0;
+    left_enc.duty_cycle = DUTY_CYC;
     right_enc.prev = STATE_0;
     right_enc.curr = STATE_0;
     right_enc.ticks = 0;
     right_enc.rpm = 0;
-    right_enc.duty_cycle = 0;
+    right_enc.duty_cycle = DUTY_CYC;
 
     motor_set(LEFT_MOTOR, DUTY_CYC, MOTOR_FORWARD);
     motor_set(RIGHT_MOTOR, DUTY_CYC, MOTOR_FORWARD);
