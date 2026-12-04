@@ -87,20 +87,20 @@ void timer_init(int timer, uint32_t prescalar, uint32_t period) {
     // Set period
     time->arr = period-1;
 
-    // // Enable interrupts
-    // time->dier |= TIMX_DIER_UIE;
+    // Enable interrupts
+    time->dier |= TIMX_DIER_UIE;
 
 
-    // // Enable interrupt in NVIC
-    // if (timer == 2) {
-    //     nvic_irq(28, IRQ_ENABLE);
-    // } else if (timer == 3) {
-    //     nvic_irq(29, IRQ_ENABLE);
-    // } else if (timer == 4) {
-    //     nvic_irq(30, IRQ_ENABLE);
-    // } else if (timer == 5) {
-    //     nvic_irq(50, IRQ_ENABLE);
-    // }
+    // Enable interrupt in NVIC
+    if (timer == 2) {
+        nvic_irq(28, IRQ_ENABLE);
+    } else if (timer == 3) {
+        nvic_irq(29, IRQ_ENABLE);
+    } else if (timer == 4) {
+        nvic_irq(30, IRQ_ENABLE);
+    } else if (timer == 5) {
+        nvic_irq(50, IRQ_ENABLE);
+    }
 
     //Enable counter
     time->cr1 |= TIMX_CR1_CEN;

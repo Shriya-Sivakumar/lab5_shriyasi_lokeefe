@@ -73,6 +73,20 @@ void timer_start_pwm(uint32_t period, uint32_t duty_cycle, uint32_t timer, uint3
 
     struct tim2_5 *time = timer_base_pwm[timer];
 
+    //Disable NVIC
+    if (timer == 2) {
+        nvic_irq(28, IRQ_DISABLE);
+    } else if (timer == 3) {
+        nvic_irq(29, IRQ_DISABLE);
+    } else if (timer == 4) {
+        nvic_irq(30, IRQ_DISABLE);
+    } else if (timer == 5) {
+        nvic_irq(50, IRQ_DISABLE);
+    }
+
+    //Disable interrupt
+    time->dier &= ~TIMX_DIER_UIE;
+
     // Set period again?
     time->arr = period-1;
 
@@ -91,8 +105,6 @@ void timer_start_pwm(uint32_t period, uint32_t duty_cycle, uint32_t timer, uint3
         time->ccmr[0] |= TIMX_OC2PE;
         time->ccer |= TIMX_CC2E;
     }
-    
-    time->dier &= ~TIMX_DIER_UIE;
 
     // Auto-reload preload register
     time->cr1 |= TIMX_ARPE;

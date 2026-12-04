@@ -33,9 +33,9 @@ void encoder_init(enum encoder_mapping encoder, struct encoder_pin_attr *attr)
 
     // Initialize GPIOs to be MODE_INPUT, PUSH_PULL, HIGH_SPEED, NO PULL, ALT0
     gpio_init(attr->encoder_pin_a.port, attr->encoder_pin_a.num, MODE_INPUT,
-              OUTPUT_PUSH_PULL, OUTPUT_SPEED_HIGH, PUPD_PULL_UP, ALT0);
+              OUTPUT_PUSH_PULL, OUTPUT_SPEED_HIGH, PUPD_NONE, ALT0);
     gpio_init(attr->encoder_pin_b.port, attr->encoder_pin_b.num, MODE_INPUT,
-              OUTPUT_PUSH_PULL, OUTPUT_SPEED_HIGH, PUPD_PULL_UP, ALT0);
+              OUTPUT_PUSH_PULL, OUTPUT_SPEED_HIGH, PUPD_NONE, ALT0);
 
     // Configure external interrupts to be both rising and falling edge
     enable_exti(attr->encoder_pin_a.port, attr->encoder_pin_a.num,
@@ -83,9 +83,9 @@ int sys_register_encoder_callback(uint32_t encoder,
 void encoder_irq_handler_left()
 <<<<<<< HEAD
 {   
-    // gpio_set(LEDG_PORT, LEDG_CHANNEL);
-    // for (int i = 0; i < 100000; i++);
-    // gpio_clr(LEDG_PORT, LEDG_CHANNEL);
+    gpio_set(LEDG_PORT, LEDG_CHANNEL);
+    for (int i = 0; i < 100000; i++);
+    gpio_clr(LEDG_PORT, LEDG_CHANNEL);
 
 =======
 {
