@@ -370,7 +370,7 @@ int main(UNUSED int argc, UNUSED char const *argv[])
 
     thread_create(&uart_thread, 2, 5, PID_T, NULL);
 
-    thread_create(&lcd_thread, 3, 5, 500, NULL);
+    thread_create(&lcd_thread, 3, 5, 200, NULL);
 
     scheduler_start(FREQ); //2 milliseconds per tick
 
