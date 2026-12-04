@@ -84,7 +84,6 @@ void disable_exti(uint32_t channel)
 {
     struct exti *exti_r = EXTI_BASE;
     struct syscfg *syscfg_r = SYSCFG_BASE;
-    struct rcc_reg_map *rcc_r = RCC_BASE;
 
     uint32_t EXTICR_x = channel/4;
     uint32_t EXTI_x = channel%4;
