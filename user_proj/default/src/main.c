@@ -13,7 +13,13 @@
 #define MAX_MOTOR_SPEED 100
 #define MIN_MOTOR_SPEED 0
 
-#define ENCODER_TIMER 4
+#define K_P 1
+#define K_I 0
+#define K_D 0
+
+// Change this after measuring
+#define TICKS_PER_REV_LEFT 1200
+#define TICKS_PER_REV_RIGHT 1200
 
 #define UNUSED __attribute__((unused))
 
@@ -31,6 +37,7 @@ typedef struct user_encoder
     encoder_state_t curr;
     uint32_t ticks;
     uint32_t rpm;
+    uint32_t duty_cycle;
 } user_encoder_t;
 
 volatile user_encoder_t left_enc;
@@ -62,17 +69,30 @@ void pid_thread(UNUSED void *vargp) {
     left_enc.curr = STATE_0;
     left_enc.ticks = 0;
     left_enc.rpm = 0;
+    left_enc.duty_cycle = 0;
     right_enc.prev = STATE_0;
     right_enc.curr = STATE_0;
     right_enc.ticks = 0;
     right_enc.rpm = 0;
+    right_enc.duty_cycle = 0;
+
+    motor_set(LEFT_MOTOR, 50, MOTOR_FORWARD);
+    motor_set(RIGHT_MOTOR, 50, MOTOR_FORWARD);
+
     printf("before register\n");
     
     
 
     while (1)
     {
-        printf("left ticks %ld right ticks %ld\n", left_enc.ticks, right_enc.ticks);
+        uint32_t rpm_left = (left_enc.ticks/40)*1500;
+        uint32_t rpm_right = (right_enc.ticks/40)*1500;
+        left_enc.ticks = 0;
+        right_enc.ticks = 0;
+        left_enc.rpm = rpm_left;
+        right_enc.rpm = rpm_right;
+        printf("%lu,%lu\n", left_enc.rpm, right_enc.rpm);
+
         wait_until_next_period();
     }
 }
@@ -84,9 +104,9 @@ int main(UNUSED int argc, UNUSED char const *argv[])
     register_encoder_callback(RIGHT_ENCODER, &encoder_callback_right);
 
     thread_init(2, 256, NULL, 0);
-    thread_create(&pid_thread, 1, 5, 20, NULL);
+    thread_create(&pid_thread, 1, 5, 20, NULL); // 40 ms per period
 
-    scheduler_start(1000);
+    scheduler_start(1000000); //2 milliseconds per tick
 
     return RET_0349;
 }
