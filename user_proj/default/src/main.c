@@ -16,13 +16,9 @@
 #define MAX_MOTOR_RPM 250
 #define MIN_MOTOR_RPM 40
 
-#define K_P 0.15
-#define K_I 0
-#define K_D 0.05
-
 #define FREQ 100 // 10 ms per tick
 #define PID_T 5
-#define UART_T 5
+#define UART_T 10
 #define DUTY_CYC 50
 
 // Change this after measuring
@@ -343,7 +339,7 @@ void pid_thread(UNUSED void *vargp) {
 
 void uart_thread(UNUSED void *vargp) {
     while (1) {
-        printf("%lu,%lu,%ld\n", target_rpm, right_enc.rpm, (int32_t)(k_p*100));
+        printf("%lu,%lu,%lu,%ld\n", target_rpm, left_enc.rpm, right_enc.rpm, (int32_t)(k_p*100));
         wait_until_next_period();
     }
 }
@@ -386,11 +382,18 @@ int main(UNUSED int argc, UNUSED char const *argv[])
     register_button_callback(BUTTON2, &button2_callback);
 
     thread_init(3, 256, NULL, 0);
-    thread_create(&pid_thread, 1, 2, PID_T, NULL); // 40 ms per period
 
-    thread_create(&uart_thread, 2, 2, UART_T, NULL);
+    if (thread_create(&pid_thread, 1, 2, PID_T, NULL) == -1) {
+        printf("failed to create pid thread\n");
+    }
 
-    thread_create(&lcd_thread, 3, 10, 200, NULL);
+    if (thread_create(&uart_thread, 2, 2, UART_T, NULL) == -1) {
+        printf("failed to create uart thread\n");
+    }
+
+    if (thread_create(&lcd_thread, 3, 10, 200, NULL) == -1) {
+        printf("failed to create lcd thread\n");
+    }
 
     scheduler_start(FREQ); //2 milliseconds per tick
 
