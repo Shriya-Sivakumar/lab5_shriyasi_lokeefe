@@ -10,20 +10,27 @@
 
 
 //These are arbitrary may need to change with experimentation
-#define MAX_MOTOR_SPEED 100
+#define MAX_MOTOR_SPEED 70
 #define MIN_MOTOR_SPEED 0
 
-#define K_P 1
+#define MAX_MOTOR_RPM 250
+#define MIN_MOTOR_RPM 40
+
+#define K_P 0.15
 #define K_I 0
-#define K_D 0
+#define K_D 0.05
 
 #define FREQ 100 // 10 ms per tick
-#define PID_T 20
+#define PID_T 5
+#define UART_T 5
 #define DUTY_CYC 50
 
 // Change this after measuring
 #define TICKS_PER_REV_LEFT 1360
 #define TICKS_PER_REV_RIGHT 1360
+
+#define ITERM_CLAMP 20000
+#define IERROR_CLAMP 50 //rpm
 
 #define UNUSED __attribute__((unused))
 
@@ -47,15 +54,17 @@ typedef struct user_encoder
 volatile user_encoder_t left_enc;
 volatile user_encoder_t right_enc;
 
-volatile float k_p = 0.4;
-volatile float k_i = 0;
-volatile float k_d = 0;
+volatile float k_p = 0.5;
+volatile float k_i = 0.04;
+volatile float k_d = 0.04;
 
-volatile int32_t duty_cycle = 25;
+volatile int32_t target_rpm = 100;
+volatile int32_t target_dc_left; 
+volatile int32_t target_dc_right;
+
 
 uint32_t left_rpm_bracket[13] = {0, 38, 112, 166, 198, 223, 241, 251, 270, 278, 288, 292, 293};
 uint32_t right_rpm_bracket[13] = {0, 35, 103, 150, 185, 212, 232, 245, 264, 274, 280, 290, 295};
-//test
 
 void encoder_callback_left(uint32_t encoder_A, uint32_t encoder_B) {
     left_enc.prev = left_enc.curr;
@@ -83,21 +92,17 @@ void encoder_callback_right(uint32_t encoder_A, uint32_t encoder_B) {
  */
 
 void button1_callback() {
-    // duty_cycle += 5;
-    // if (duty_cycle > 100) {
-    //     duty_cycle = 100;
-    // } 
-    k_d += 0.1;
-
+    target_rpm += 10;
+    if (target_rpm > MAX_MOTOR_RPM) {
+        target_rpm = MAX_MOTOR_RPM;
+    } 
 }
 
 void button2_callback() {
-    // duty_cycle -= 5;
-    // if (duty_cycle < 0) {
-    //     duty_cycle = 0;
-    // } 
-
-    k_d -= 0.1;
+    target_rpm -= 10;
+    if (target_rpm < MIN_MOTOR_RPM) {
+        target_rpm = MIN_MOTOR_RPM;
+    } 
 }
 
 uint32_t rpm_left_bracket_idx(uint32_t rpm) {
@@ -184,12 +189,13 @@ uint32_t rpm_to_duty_table_right(uint32_t rpm) {
 }
 
 uint32_t rpm_to_duty_left(uint32_t rpm) {
-    uint32_t rpm_high = left_rpm_bracket[rpm_left_bracket_idx(rpm)];
+    uint32_t rpm_high_idx = rpm_left_bracket_idx(rpm);
+    uint32_t rpm_high = left_rpm_bracket[rpm_high_idx];
     uint32_t rpm_low;
-    if (rpm_high == 0) {
+    if (rpm_high_idx == 0) {
         return 0;
     } else {
-        rpm_low = left_rpm_bracket[rpm_high - 1];
+        rpm_low = left_rpm_bracket[rpm_high_idx - 1];
     }
 
     uint32_t duty_high = rpm_to_duty_table_left(rpm_high);
@@ -201,12 +207,13 @@ uint32_t rpm_to_duty_left(uint32_t rpm) {
 }
 
 uint32_t rpm_to_duty_right(uint32_t rpm) {
-    uint32_t rpm_high = right_rpm_bracket[rpm_right_bracket_idx(rpm)];
+    uint32_t rpm_high_idx = rpm_right_bracket_idx(rpm);
+    uint32_t rpm_high = right_rpm_bracket[rpm_high_idx];
     uint32_t rpm_low;
-    if (rpm_high == 0) {
+    if (rpm_high_idx == 0) {
         return 0;
     } else {
-        rpm_low = right_rpm_bracket[rpm_high - 1];
+        rpm_low = right_rpm_bracket[rpm_high_idx - 1];
     }
 
     uint32_t duty_high = rpm_to_duty_table_right(rpm_high);
@@ -228,29 +235,31 @@ int32_t left_e=0;
 int32_t right_e=0;
 
 void pid_thread(UNUSED void *vargp) {
+
+    target_dc_left = rpm_to_duty_left(target_rpm);
+    target_dc_right = rpm_to_duty_right(target_rpm);
     // Initialize encoders and register call back functions
     left_enc.prev = STATE_0;
     left_enc.curr = STATE_0;
     left_enc.ticks = 0;
     left_enc.rpm = 0;
-    left_enc.duty_cycle = duty_cycle;
+    left_enc.duty_cycle = target_dc_left;
     right_enc.prev = STATE_0;
     right_enc.curr = STATE_0;
     right_enc.ticks = 0;
     right_enc.rpm = 0;
-    right_enc.duty_cycle = duty_cycle;
+    right_enc.duty_cycle = target_dc_right;
 
-    motor_set(LEFT_MOTOR, duty_cycle, MOTOR_FORWARD);
-    motor_set(RIGHT_MOTOR, duty_cycle, MOTOR_FORWARD);
+    motor_set(LEFT_MOTOR, left_enc.duty_cycle, MOTOR_FORWARD);
+    motor_set(RIGHT_MOTOR, right_enc.duty_cycle, MOTOR_FORWARD);
 
     //printf("before register\n");
-
-    int32_t left_i = 0;
-    int32_t right_i = 0;
 
     int32_t left_e_prev = 0;
     int32_t right_e_prev = 0;
 
+    int32_t left_i = 0;
+    int32_t right_i = 0;
 
     int32_t left_dt = 0;
     int32_t right_dt = 0;
@@ -270,18 +279,31 @@ void pid_thread(UNUSED void *vargp) {
         right_enc.ticks = 0;
         left_enc.rpm = rpm_left;
         right_enc.rpm = rpm_right;
-        
-        measured_duty_left = rpm_to_duty_left(left_enc.rpm);
-        measured_duty_right = rpm_to_duty_right(right_enc.rpm);
 
         // printf("left: %lu,%lu,%ld\n", rpm_left, measured_duty_left, duty_cycle);
         // printf("right: %lu,%lu,%ld\n", rpm_right, measured_duty_right, duty_cycle);
 
-        left_e = left_enc.duty_cycle - measured_duty_left;
-        right_e = right_enc.duty_cycle - measured_duty_right;
+        left_e = target_rpm - (int32_t)left_enc.rpm;
+        right_e = target_rpm - (int32_t)right_enc.rpm;
 
-        left_i += left_e;
-        right_i += right_e;
+        if (left_e <= IERROR_CLAMP && left_e >= -IERROR_CLAMP) {
+            left_i += left_e;
+            if (left_i > ITERM_CLAMP) {
+                left_i = ITERM_CLAMP;
+            } else if (left_i < -ITERM_CLAMP) {
+                left_i = -ITERM_CLAMP;
+            }
+        }
+
+        if (right_e <= IERROR_CLAMP && right_e >= -IERROR_CLAMP) {
+            right_i += right_e;
+            if (right_i > ITERM_CLAMP) {
+                right_i = ITERM_CLAMP;
+            } else if (right_i < -ITERM_CLAMP) {
+                right_i = -ITERM_CLAMP;
+            }
+        }
+        
 
         left_dt = left_e - left_e_prev;
         right_dt = right_e - right_e_prev;
@@ -295,16 +317,16 @@ void pid_thread(UNUSED void *vargp) {
         new_dc_left = (int32_t)(left_enc.duty_cycle+pid_left);
         new_dc_right = (int32_t)(right_enc.duty_cycle+pid_right);
 
-        if (new_dc_left > 100) {
-            new_dc_left = 100;
-        } else if (new_dc_left < 0) {
-            new_dc_left = 0;
+        if (new_dc_left > MAX_MOTOR_SPEED) {
+            new_dc_left = MAX_MOTOR_SPEED;
+        } else if (new_dc_left < MIN_MOTOR_SPEED) {
+            new_dc_left = MIN_MOTOR_SPEED;
         }
 
-        if (new_dc_right > 100) {
-            new_dc_right = 100;
-        } else if (new_dc_right < 0) {
-            new_dc_right = 0;
+        if (new_dc_right > MAX_MOTOR_SPEED) {
+            new_dc_right = MAX_MOTOR_SPEED;
+        } else if (new_dc_right < MIN_MOTOR_SPEED) {
+            new_dc_right = MIN_MOTOR_SPEED;
         }
 
         // motor_set(LEFT_MOTOR, duty_cycle, MOTOR_FORWARD);
@@ -321,7 +343,7 @@ void pid_thread(UNUSED void *vargp) {
 
 void uart_thread(UNUSED void *vargp) {
     while (1) {
-        printf("%lu,%lu,%ld\n", left_enc.duty_cycle, new_dc_left, (int32_t)(k_d*100));
+        printf("%lu,%lu,%ld\n", target_rpm, right_enc.rpm, (int32_t)(k_p*100));
         wait_until_next_period();
     }
 }
@@ -364,9 +386,9 @@ int main(UNUSED int argc, UNUSED char const *argv[])
     register_button_callback(BUTTON2, &button2_callback);
 
     thread_init(3, 256, NULL, 0);
-    thread_create(&pid_thread, 1, 5, PID_T, NULL); // 40 ms per period
+    thread_create(&pid_thread, 1, 2, PID_T, NULL); // 40 ms per period
 
-    thread_create(&uart_thread, 2, 5, PID_T, NULL);
+    thread_create(&uart_thread, 2, 2, UART_T, NULL);
 
     thread_create(&lcd_thread, 3, 10, 200, NULL);
 

@@ -31,8 +31,8 @@ static button_func_t button_functions[NUM_BUTTONS] = {
 };
 
 // for debouncing
-volatile uint32_t last_time_button1 = 0;
-volatile uint32_t last_time_button2 = 0;
+volatile uint32_t last_time_button1 = 6;
+volatile uint32_t last_time_button2 = 6;
 
 /** @brief call this after calling encoder_init */
 void buttons_init() {
