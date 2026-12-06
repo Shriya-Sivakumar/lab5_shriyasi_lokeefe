@@ -365,7 +365,7 @@ void lcd_thread(UNUSED void *vargp) {
         if(current_LCD_disp == 0){
             current_LCD_disp = 1;
             lcd_clear();
-            snprintf(line, sizeof(line), "LE: %.3f", left_e);
+            snprintf(line, sizeof(line), "LE: %ld", left_e);
             lcd_set_cursor(0, 0);
             lcd_print(line);
             snprintf(line, sizeof(line), "P%.3f I%.3f D%.3f", left_p, left_i_term, left_d);
@@ -375,7 +375,7 @@ void lcd_thread(UNUSED void *vargp) {
         } else {
             current_LCD_disp = 0;
             lcd_clear();
-            snprintf(line, sizeof(line), "RE: %.3f", right_e);
+            snprintf(line, sizeof(line), "RE: %ld", right_e);
             lcd_set_cursor(0, 0);
             lcd_print(line);
             snprintf(line, sizeof(line), "P:%.3f I:%.3f D:%.3f", right_p, right_i_term, right_d);
