@@ -230,8 +230,8 @@ int32_t new_dc_right = 0;
 volatile int32_t left_e=0;
 volatile int32_t right_e=0;
 
-volatile int32_t left_p = 0, left_i_term = 0, left_d = 0;
-volatile int32_t right_p = 0, right_i_term = 0, right_d = 0;
+volatile float left_p = 0, left_i_term = 0, left_d = 0;
+volatile float right_p = 0, right_i_term = 0, right_d = 0;
 
 void pid_thread(UNUSED void *vargp) {
 
@@ -314,12 +314,12 @@ void pid_thread(UNUSED void *vargp) {
         pid_right = k_p*right_e + k_i*right_i + k_d*right_dt;
 
         // LCD vals
-        left_p = (int32_t)((10*k_p)*left_e);
-        left_i_term = (int32_t)((10*k_i)*left_i);
-        left_d = (int32_t)((10*k_d)*left_dt);
-        right_p = (int32_t)((10*k_p)*right_e);
+        left_p = (int32_t)((k_p)*left_e);
+        left_i_term = (int32_t)((k_i)*left_i);
+        left_d = (int32_t)((k_d)*left_dt);
+        right_p = (int32_t)((k_p)*right_e);
         right_i_term = (int32_t)((10*k_i)*right_i);
-        right_d = (int32_t)((10*k_d)*right_dt);
+        right_d = (int32_t)((k_d)*right_dt);
 
         new_dc_left = (int32_t)(left_enc.duty_cycle+pid_left);
         new_dc_right = (int32_t)(right_enc.duty_cycle+pid_right);
@@ -365,20 +365,20 @@ void lcd_thread(UNUSED void *vargp) {
         if(current_LCD_disp == 0){
             current_LCD_disp = 1;
             lcd_clear();
-            snprintf(line, sizeof(line), "LE: %ld", left_e);
+            snprintf(line, sizeof(line), "LE: %.3f", left_e);
             lcd_set_cursor(0, 0);
             lcd_print(line);
-            snprintf(line, sizeof(line), "P%ld I%ld D%ld", left_p, left_i_term, left_d);
+            snprintf(line, sizeof(line), "P%.3f I%.3f D%.3f", left_p, left_i_term, left_d);
             lcd_set_cursor(1, 0);
             lcd_print(line);
 
         } else {
             current_LCD_disp = 0;
             lcd_clear();
-            snprintf(line, sizeof(line), "RE: %ld", right_e);
+            snprintf(line, sizeof(line), "RE: %.3f", right_e);
             lcd_set_cursor(0, 0);
             lcd_print(line);
-            snprintf(line, sizeof(line), "P:%ld I:%ld D:%ld", right_p, right_i_term, right_d);
+            snprintf(line, sizeof(line), "P:%.3f I:%.3f D:%.3f", right_p, right_i_term, right_d);
             lcd_set_cursor(1, 0);
             lcd_print(line);
         }
