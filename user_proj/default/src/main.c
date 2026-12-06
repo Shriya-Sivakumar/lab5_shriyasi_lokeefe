@@ -10,7 +10,7 @@
 
 
 //These are arbitrary may need to change with experimentation
-#define MAX_MOTOR_SPEED 70
+#define MAX_MOTOR_SPEED 60
 #define MIN_MOTOR_SPEED 0
 
 #define MAX_MOTOR_RPM 250
